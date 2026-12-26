@@ -51,24 +51,25 @@ function Test-CommandExists {
     return (Get-Command $Command -ErrorAction SilentlyContinue)
 }
 
-# Function to find beszel-agent in common installation locations
-function Find-BeszelAgent {
+# Function to find safa-agent in common installation locations
+function Find-SafaAgent {
     # First check if it's in PATH
-    $agentCmd = Get-Command "beszel-agent" -ErrorAction SilentlyContinue
+    $agentCmd = Get-Command "safa-agent" -ErrorAction SilentlyContinue
     if ($agentCmd) {
         return $agentCmd.Source
     }
     
     # Common installation paths to check
     $commonPaths = @(
-        "$env:USERPROFILE\scoop\apps\beszel-agent\current\beszel-agent.exe",
-        "$env:ProgramData\scoop\apps\beszel-agent\current\beszel-agent.exe",
-        "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\henrygd.beszel-agent*\beszel-agent.exe",
-        "$env:ProgramFiles\WinGet\Packages\henrygd.beszel-agent*\beszel-agent.exe",
-        "${env:ProgramFiles(x86)}\WinGet\Packages\henrygd.beszel-agent*\beszel-agent.exe",
-        "$env:ProgramFiles\beszel-agent\beszel-agent.exe",
-        "$env:ProgramFiles(x86)\beszel-agent\beszel-agent.exe",
-        "$env:SystemDrive\Users\*\scoop\apps\beszel-agent\current\beszel-agent.exe"
+        "$env:USERPROFILE\scoop\apps\safa-agent\current\safa-agent.exe",
+        "$env:ProgramData\scoop\apps\safa-agent\current\safa-agent.exe",
+        "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\ifrahimm.safa-agent*\safa-agent.exe",
+        "$env:ProgramFiles\WinGet\Packages\ifrahimm.safa-agent*\safa-agent.exe",
+        "${env:ProgramFiles(x86)}\WinGet\Packages\ifrahimm.safa-agent*\safa-agent.exe",
+        "$env:ProgramFiles\safa-agent\safa-agent.exe",
+        "$env:ProgramFiles(x86)\safa-agent\safa-agent.exe",
+        "$env:LOCALAPPDATA\Programs\safa-agent\safa-agent.exe",
+        "$env:SystemDrive\Users\*\scoop\apps\safa-agent\current\safa-agent.exe"
     )
     
     foreach ($path in $commonPaths) {
@@ -133,7 +134,7 @@ function Install-Scoop {
     
     # Check if running as admin - Scoop should not be installed as admin
     if (Test-Admin) {
-        throw "Scoop cannot be installed with administrator privileges. Please run this script as a regular user first to install Scoop and beszel-agent, then run as admin to configure the service."
+        throw "Scoop cannot be installed with administrator privileges. Please run this script as a regular user first to install Scoop and safa-agent, then run as admin to configure the service."
     }
     
     try {
@@ -195,58 +196,40 @@ function Install-NSSM {
     }
 }
 
-# Function to install beszel-agent with Scoop
-function Install-BeszelAgentWithScoop {
-    Write-Host "Adding beszel bucket..."
-    scoop bucket add beszel https://github.com/henrygd/beszel-scoops | Out-Null
-    
-    Write-Host "Installing / updating beszel-agent..."
-    scoop install beszel-agent | Out-Null
-    
-    if (-not (Test-CommandExists "beszel-agent")) {
-        throw "Failed to install beszel-agent"
-    }
-    
-    return $(Join-Path -Path $(scoop prefix beszel-agent) -ChildPath "beszel-agent.exe")
-}
+# Function to install safa-agent directly from a GitHub release archive
+function Install-SafaAgentFromRelease {
+    Write-Host "Downloading safa-agent from GitHub releases..."
 
-# Function to install beszel-agent with WinGet
-function Install-BeszelAgentWithWinGet {
-    Write-Host "Installing / updating beszel-agent..."
-    
-    # Temporarily change ErrorActionPreference to allow WinGet to complete and show output
-    $originalErrorActionPreference = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    
-    # Use call operator (&) and capture exit code properly
-    & winget install --exact --id henrygd.beszel-agent --source winget --accept-source-agreements --accept-package-agreements | Out-Null
-    $wingetExitCode = $LASTEXITCODE
-    
-    # Restore original ErrorActionPreference
-    $ErrorActionPreference = $originalErrorActionPreference
-    
-    # WinGet exit codes:
-    # 0 = Success
-    # -1978335212 (0x8A150014) = No applicable upgrade found (package is up to date)
-    # -1978335189 (0x8A15002B) = Another "no upgrade needed" variant
-    # Other codes indicate actual errors
-    if ($wingetExitCode -eq -1978335212 -or $wingetExitCode -eq -1978335189) {
-        Write-Host "Package is already up to date." -ForegroundColor Green
-    } elseif ($wingetExitCode -ne 0)  {
-        Write-Host "WinGet exit code: $wingetExitCode" -ForegroundColor Yellow
+    $arch = "amd64"
+    if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
+        $arch = "arm64"
     }
-    
-    # Refresh PATH environment variable to make beszel-agent available in current session
-    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
-    
-    # Find the path to the beszel-agent executable
-    $agentPath = (Get-Command beszel-agent -ErrorAction SilentlyContinue).Source
-    
-    if (-not $agentPath) {
-        throw "Could not find beszel-agent executable path after installation"
+    $assetName = "safa-agent_windows_$arch.zip"
+    $downloadUrl = "https://github.com/ifrahimm/safa/releases/latest/download/$assetName"
+    $tempDir = Join-Path $env:TEMP ("safa-agent-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
+    try {
+        $archivePath = Join-Path $tempDir $assetName
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath -UseBasicParsing
+        Expand-Archive -Path $archivePath -DestinationPath $tempDir -Force
+
+        $extracted = Get-ChildItem -Path $tempDir -Filter "safa-agent.exe" -Recurse | Select-Object -First 1
+        if (-not $extracted) {
+            throw "safa-agent.exe was not found in $assetName"
+        }
+
+        if (Test-Admin) {
+            $installDir = Join-Path $env:ProgramFiles "safa-agent"
+        } else {
+            $installDir = Join-Path $env:LOCALAPPDATA "Programs\safa-agent"
+        }
+        New-Item -ItemType Directory -Path $installDir -Force | Out-Null
+        $destPath = Join-Path $installDir "safa-agent.exe"
+        Copy-Item -Path $extracted.FullName -Destination $destPath -Force
+        return $destPath
+    } finally {
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
-    
-    return $agentPath
 }
 
 # Function to install using Scoop
@@ -271,8 +254,8 @@ function Install-WithScoop {
         # Install NSSM
         Install-NSSM -Method "Scoop" | Out-Null
         
-        # Install beszel-agent
-        $agentPath = Install-BeszelAgentWithScoop
+        # Install safa-agent
+        $agentPath = Install-SafaAgentFromRelease
         
         return $agentPath
     }
@@ -296,8 +279,8 @@ function Install-WithWinGet {
         # Install NSSM
         Install-NSSM -Method "WinGet" | Out-Null
         
-        # Install beszel-agent
-        $agentPath = Install-BeszelAgentWithWinGet
+        # Install safa-agent
+        $agentPath = Install-SafaAgentFromRelease
         
         return $agentPath
     }
@@ -331,7 +314,7 @@ function Install-NSSMService {
         [switch]$PortProvided
     )
     
-    Write-Host "Installing beszel-agent service..."
+    Write-Host "Installing safa-agent service..."
     
     # Determine the NSSM executable to use
     $nssmCommand = "nssm"
@@ -343,25 +326,25 @@ function Install-NSSMService {
     }
     
     # Check if service already exists
-    $existingService = Get-Service -Name "beszel-agent" -ErrorAction SilentlyContinue
+    $existingService = Get-Service -Name "safa-agent" -ErrorAction SilentlyContinue
     if ($existingService) {
         Write-Host "Service already exists. Checking if path update is needed..."
 
         # Get current service path
         $pathNeedsUpdate = $true
         try {
-            $currentPath = & $nssmCommand get beszel-agent Application
+            $currentPath = & $nssmCommand get safa-agent Application
             if ($LASTEXITCODE -eq 0 -and $currentPath.Trim() -eq $AgentPath) {
                 Write-Host "Service path is already correct. Updating environment variables..."
-                & $nssmCommand set beszel-agent AppEnvironmentExtra "+KEY=$Key"
-                if ($TokenProvided) { & $nssmCommand set beszel-agent AppEnvironmentExtra "+TOKEN=$Token" }
-                if ($UrlProvided) { & $nssmCommand set beszel-agent AppEnvironmentExtra "+HUB_URL=$HubUrl" }
-                if ($PortProvided) { & $nssmCommand set beszel-agent AppEnvironmentExtra "+PORT=$Port" }
+                & $nssmCommand set safa-agent AppEnvironmentExtra "+KEY=$Key"
+                if ($TokenProvided) { & $nssmCommand set safa-agent AppEnvironmentExtra "+TOKEN=$Token" }
+                if ($UrlProvided) { & $nssmCommand set safa-agent AppEnvironmentExtra "+HUB_URL=$HubUrl" }
+                if ($PortProvided) { & $nssmCommand set safa-agent AppEnvironmentExtra "+PORT=$Port" }
 
                 # Restart the service so the running process picks up the new environment variables
                 if ($existingService.Status -eq "Running") {
                     Write-Host "Restarting service to apply updated environment variables..."
-                    & $nssmCommand restart beszel-agent
+                    & $nssmCommand restart safa-agent
                 }
                 return
             }
@@ -375,32 +358,32 @@ function Install-NSSMService {
         }
 
         try {
-            & $nssmCommand stop beszel-agent
-            & $nssmCommand remove beszel-agent confirm
+            & $nssmCommand stop safa-agent
+            & $nssmCommand remove safa-agent confirm
         } catch {
             Write-Host "Warning: Failed to remove existing service: $($_.Exception.Message)" -ForegroundColor Yellow
         }
     }
     
-    & $nssmCommand install beszel-agent $AgentPath
+    & $nssmCommand install safa-agent $AgentPath
     if ($LASTEXITCODE -ne 0) {
-        throw "Failed to install beszel-agent service"
+        throw "Failed to install safa-agent service"
     }
     
     Write-Host "Configuring service environment variables..."
-    & $nssmCommand set beszel-agent AppEnvironmentExtra "+KEY=$Key"
-    & $nssmCommand set beszel-agent AppEnvironmentExtra "+TOKEN=$Token"
-    & $nssmCommand set beszel-agent AppEnvironmentExtra "+HUB_URL=$HubUrl"
-    & $nssmCommand set beszel-agent AppEnvironmentExtra "+PORT=$Port"
+    & $nssmCommand set safa-agent AppEnvironmentExtra "+KEY=$Key"
+    & $nssmCommand set safa-agent AppEnvironmentExtra "+TOKEN=$Token"
+    & $nssmCommand set safa-agent AppEnvironmentExtra "+HUB_URL=$HubUrl"
+    & $nssmCommand set safa-agent AppEnvironmentExtra "+PORT=$Port"
     
     # Configure log files
-    $logDir = "$env:ProgramData\beszel-agent\logs"
+    $logDir = "$env:ProgramData\safa-agent\logs"
     if (-not (Test-Path $logDir)) {
         New-Item -ItemType Directory -Path $logDir -Force | Out-Null
     }
-    $logFile = "$logDir\beszel-agent.log"
-    & $nssmCommand set beszel-agent AppStdout $logFile
-    & $nssmCommand set beszel-agent AppStderr $logFile
+    $logFile = "$logDir\safa-agent.log"
+    & $nssmCommand set safa-agent AppStdout $logFile
+    & $nssmCommand set safa-agent AppStderr $logFile
 }
 
 # Function to configure firewall rules
@@ -411,7 +394,7 @@ function Configure-Firewall {
     )
     
     # Create a firewall rule if it doesn't exist
-    $ruleName = "Allow beszel-agent"
+    $ruleName = "Allow safa-agent"
     $existingRule = Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
     
     # Remove existing rule if found
@@ -426,7 +409,7 @@ function Configure-Firewall {
     }
     
     # Create new rule with current settings
-    Write-Host "Creating firewall rule for beszel-agent on port $Port..."
+    Write-Host "Creating firewall rule for safa-agent on port $Port..."
     try {
         New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -Action Allow -Protocol TCP -LocalPort $Port
         Write-Host "Firewall rule created successfully."
@@ -437,12 +420,12 @@ function Configure-Firewall {
 }
 
 # Function to start and monitor the service
-function Start-BeszelAgentService {
+function Start-SafaAgentService {
     param (
         [string]$NSSMPath = ""
     )
     
-    Write-Host "Starting beszel-agent service..."
+    Write-Host "Starting safa-agent service..."
     
     # Determine the NSSM executable to use
     $nssmCommand = "nssm"
@@ -452,7 +435,7 @@ function Start-BeszelAgentService {
         throw "NSSM is not available in PATH and no valid NSSMPath was provided"
     }
     
-    & $nssmCommand start beszel-agent
+    & $nssmCommand start safa-agent
     $startResult = $LASTEXITCODE
     
     # Only enter the status check loop if the NSSM start command failed
@@ -469,11 +452,11 @@ function Start-BeszelAgentService {
             Start-Sleep -Seconds 1
             $elapsedTime += 1
 
-            $serviceStatus = & $nssmCommand status beszel-agent
+            $serviceStatus = & $nssmCommand status safa-agent
             
             if ($serviceStatus -eq "SERVICE_RUNNING") {
                 $serviceStarted = $true
-                Write-Host "Success! The beszel-agent service is now running." -ForegroundColor Green
+                Write-Host "Success! The safa-agent service is now running." -ForegroundColor Green
             }
             elseif ($serviceStatus -like "*PENDING*") {
                 Write-Host "Service is still starting (status: $serviceStatus)... waiting" -ForegroundColor Yellow
@@ -487,11 +470,11 @@ function Start-BeszelAgentService {
         
         if (-not $serviceStarted) {
             Write-Host "Service did not reach running state." -ForegroundColor Yellow
-            Write-Host "You can check status manually with 'nssm status beszel-agent'" -ForegroundColor Yellow
+            Write-Host "You can check status manually with 'nssm status safa-agent'" -ForegroundColor Yellow
         }
     } else {
         # NSSM start command was successful
-        Write-Host "Success! The beszel-agent service is running properly." -ForegroundColor Green
+        Write-Host "Success! The safa-agent service is running properly." -ForegroundColor Green
     }
 }
 
@@ -547,7 +530,7 @@ try {
     }
 
     if (-not $AgentPath) {
-        throw "Could not find beszel-agent executable. Make sure it was properly installed."
+        throw "Could not find safa-agent executable. Make sure it was properly installed."
     }
     
     # Find NSSM path if not already provided
@@ -594,8 +577,8 @@ try {
     # Second: If we need admin rights for service installation and we don't have them, relaunch
     if (-not $isAdmin -and -not $Elevated) {
         Write-Host "Admin privileges required for service installation. Relaunching as admin..." -ForegroundColor Yellow
-        Write-Host "Check service status with 'nssm status beszel-agent'"
-        Write-Host "Edit service configuration with 'nssm edit beszel-agent'"
+        Write-Host "Check service status with 'nssm status safa-agent'"
+        Write-Host "Edit service configuration with 'nssm edit safa-agent'"
         
         # Prepare arguments for the elevated script
         $argumentList = @(
@@ -643,7 +626,7 @@ try {
         }
         
         # Start the service
-        Start-BeszelAgentService -NSSMPath $NSSMPath
+        Start-SafaAgentService -NSSMPath $NSSMPath
         
         # Pause to see results if this is an elevated window
         if ($Elevated) {

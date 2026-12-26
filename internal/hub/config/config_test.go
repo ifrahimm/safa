@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/tests"
 
-	"github.com/henrygd/beszel/internal/hub/config"
+	"github.com/ifrahimm/safa/internal/hub/config"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/stretchr/testify/assert"

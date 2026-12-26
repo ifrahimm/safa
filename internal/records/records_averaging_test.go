@@ -7,10 +7,10 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/records"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/records"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

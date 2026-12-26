@@ -17,7 +17,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 
 	"github.com/blang/semver"
 )
@@ -72,8 +72,7 @@ type Config struct {
 	// The data directory to use when fetching and downloading the latest release.
 	DataDir string
 
-	// UseMirror specifies whether to use the beszel.dev mirror instead of GitHub API.
-	// When false (default), always uses api.github.com. When true, uses gh.beszel.dev.
+	// UseMirror is retained for CLI compatibility; releases are fetched directly from GitHub.
 	UseMirror bool
 }
 
@@ -92,7 +91,7 @@ func Update(config Config) (updated bool, err error) {
 	}
 
 	p := &updater{
-		currentVersion: beszel.Version,
+		currentVersion: safa.Version,
 		config:         config,
 	}
 
@@ -107,11 +106,11 @@ func (p *updater) update() (updated bool, err error) {
 	}
 
 	if p.config.Owner == "" {
-		p.config.Owner = "henrygd"
+		p.config.Owner = "ifrahimm"
 	}
 
 	if p.config.Repo == "" {
-		p.config.Repo = "beszel"
+		p.config.Repo = "safa"
 	}
 
 	if p.config.Context == nil {
@@ -124,11 +123,7 @@ func (p *updater) update() (updated bool, err error) {
 
 	var latest *release
 
-	apiURL := getApiURL(p.config.UseMirror, p.config.Owner, p.config.Repo)
-	if p.config.UseMirror {
-		ColorPrint(ColorYellow, "Using mirror for update.")
-	}
-
+	apiURL := getApiURL(p.config.Owner, p.config.Repo)
 	latest, err = FetchLatestRelease(p.config.Context, p.config.HttpClient, apiURL)
 	if err != nil {
 		return false, err
@@ -151,7 +146,7 @@ func (p *updater) update() (updated bool, err error) {
 	if err := os.MkdirAll(p.config.DataDir, 0755); err != nil {
 		return false, fmt.Errorf("failed to create update data directory: %w", err)
 	}
-	releaseDir, err := os.MkdirTemp(p.config.DataDir, ".beszel_update-")
+	releaseDir, err := os.MkdirTemp(p.config.DataDir, ".safa_update-")
 	if err != nil {
 		return false, fmt.Errorf("failed to create update directory: %w", err)
 	}
@@ -164,7 +159,7 @@ func (p *updater) update() (updated bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	if err := downloadFile(p.config.Context, p.config.HttpClient, asset.DownloadUrl, assetPath, p.config.UseMirror); err != nil {
+	if err := downloadFile(p.config.Context, p.config.HttpClient, asset.DownloadUrl, assetPath); err != nil {
 		return false, err
 	}
 	ColorPrint(ColorYellow, "Verifying checksum...")
@@ -245,7 +240,7 @@ func (p *updater) update() (updated bool, err error) {
 
 func FetchLatestRelease(ctx context.Context, client HttpClient, url string) (*release, error) {
 	if url == "" {
-		url = getApiURL(false, "henrygd", "beszel")
+		url = getApiURL("ifrahimm", "safa")
 	}
 
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -286,11 +281,7 @@ func downloadFile(
 	client HttpClient,
 	url string,
 	destPath string,
-	useMirror bool,
 ) error {
-	if useMirror {
-		url = strings.Replace(url, "github.com", "gh.beszel.dev", 1)
-	}
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		return err
@@ -364,11 +355,11 @@ func archiveSuffix(binaryName, goos, goarch, goarm string) string {
 		return fmt.Sprintf("%s_%s_%s.zip", binaryName, goos, goarch)
 	}
 	// Use glibc build for agent on glibc systems (includes NVML support via purego)
-	if binaryName == "beszel-agent" && goos == "linux" && goarch == "amd64" && isGlibc() {
+	if binaryName == "safa-agent" && goos == "linux" && goarch == "amd64" && isGlibc() {
 		return fmt.Sprintf("%s_%s_%s_glibc.tar.gz", binaryName, goos, goarch)
 	}
 	armSuffix := ""
-	if binaryName == "beszel-agent" && goarch == "arm" && (goarm == "5" || goarm == "7") {
+	if binaryName == "safa-agent" && goarch == "arm" && (goarm == "5" || goarm == "7") {
 		armSuffix = "v" + goarm
 	}
 	return fmt.Sprintf("%s_%s_%s%s.tar.gz", binaryName, goos, goarch, armSuffix)
@@ -397,9 +388,6 @@ func isGlibc() bool {
 	return false
 }
 
-func getApiURL(useMirror bool, owner, repo string) string {
-	if useMirror {
-		return fmt.Sprintf("https://gh.beszel.dev/repos/%s/%s/releases/latest?api=true", owner, repo)
-	}
+func getApiURL(owner, repo string) string {
 	return fmt.Sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
 }

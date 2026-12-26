@@ -61,7 +61,7 @@ export async function loadLogin(
 	try {
 		const [{ firstRun }, authMethods] = await Promise.all([
 			pb
-				.send<{ firstRun: boolean }>("/api/beszel/first-run", { signal: controller.signal, requestKey: null })
+				.send<{ firstRun: boolean }>("/api/safa/first-run", { signal: controller.signal, requestKey: null })
 				.catch(() => ({ firstRun: false })),
 			loadAuthMethods(pb, controller.signal).catch((error) => {
 				if (signal.aborted || !controller.signal.aborted) throw error

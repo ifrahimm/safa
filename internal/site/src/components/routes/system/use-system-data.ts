@@ -54,12 +54,12 @@ export function useSystemData(id: string) {
 	const maxValues = useStore($maxValues)
 	const chartSync = useStore($chartSync)
 	const [grid, _setGrid] = useState<boolean>(
-		() => $userSettings.get().grid ?? JSON.parse(localStorage.getItem("besz-grid") ?? "null") ?? true
+		() => $userSettings.get().grid ?? JSON.parse(localStorage.getItem("safa-grid") ?? "null") ?? true
 	)
 	const [displayMode, _setDisplayMode] = useState<"default" | "tabs">(
 		() =>
 			$userSettings.get().displayMode ??
-			(JSON.parse(localStorage.getItem("besz-displayMode") || "null") as "default" | "tabs" | null) ??
+			(JSON.parse(localStorage.getItem("safa-displayMode") || "null") as "default" | "tabs" | null) ??
 			"default"
 	)
 
@@ -79,13 +79,13 @@ export function useSystemData(id: string) {
 
 	const setGrid = useCallback((v: boolean) => {
 		_setGrid(v)
-		localStorage.setItem("besz-grid", JSON.stringify(v))
+		localStorage.setItem("safa-grid", JSON.stringify(v))
 		$userSettings.setKey("grid", v)
 		queueUserSettings({ grid: v })
 	}, [])
 	const setDisplayMode = useCallback((v: "default" | "tabs") => {
 		_setDisplayMode(v)
-		localStorage.setItem("besz-displayMode", JSON.stringify(v))
+		localStorage.setItem("safa-displayMode", JSON.stringify(v))
 		$userSettings.setKey("displayMode", v)
 		queueUserSettings({ displayMode: v })
 	}, [])
@@ -138,7 +138,7 @@ export function useSystemData(id: string) {
 			const sys = newSystems[id]
 			if (sys) {
 				setSystem(sys)
-				document.title = `${sys?.name} / Beszel`
+				document.title = `${sys?.name} / Safa`
 			}
 		})
 	}, [id, systems.length])

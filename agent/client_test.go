@@ -24,9 +24,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 
-	"github.com/henrygd/beszel/internal/common"
+	"github.com/ifrahimm/safa/internal/common"
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/lxzan/gws"
@@ -44,11 +44,11 @@ func TestNewWebSocketClientNoHubURL(t *testing.T) {
 
 	// t.Setenv registers restoration of the original value; unset afterwards so
 	// GetEnv's LookupEnv reports the variable as absent rather than empty.
-	t.Setenv("BESZEL_AGENT_HUB_URL", "")
-	os.Unsetenv("BESZEL_AGENT_HUB_URL")
+	t.Setenv("SAFA_AGENT_HUB_URL", "")
+	os.Unsetenv("SAFA_AGENT_HUB_URL")
 	t.Setenv("HUB_URL", "")
 	os.Unsetenv("HUB_URL")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	client, err := newWebSocketClient(agent)
 
@@ -114,10 +114,10 @@ func TestNewWebSocketClient(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			// Set up environment
 			if tc.hubURL != "" {
-				t.Setenv("BESZEL_AGENT_HUB_URL", tc.hubURL)
+				t.Setenv("SAFA_AGENT_HUB_URL", tc.hubURL)
 			}
 			if tc.token != "" {
-				t.Setenv("BESZEL_AGENT_TOKEN", tc.token)
+				t.Setenv("SAFA_AGENT_TOKEN", tc.token)
 			}
 
 			client, err := newWebSocketClient(agent)
@@ -155,39 +155,39 @@ func TestWebSocketClient_GetOptions(t *testing.T) {
 			name:           "http to ws conversion",
 			inputURL:       "http://localhost:8080",
 			expectedScheme: "ws",
-			expectedPath:   "/api/beszel/agent-connect",
+			expectedPath:   "/api/safa/agent-connect",
 		},
 		{
 			name:           "https to wss conversion",
 			inputURL:       "https://hub.example.com",
 			expectedScheme: "wss",
-			expectedPath:   "/api/beszel/agent-connect",
+			expectedPath:   "/api/safa/agent-connect",
 		},
 		{
 			name:           "wss stays wss",
 			inputURL:       "wss://hub.example.com",
 			expectedScheme: "wss",
-			expectedPath:   "/api/beszel/agent-connect",
+			expectedPath:   "/api/safa/agent-connect",
 		},
 		{
 			name:           "ws stays ws",
 			inputURL:       "ws://localhost:8080",
 			expectedScheme: "ws",
-			expectedPath:   "/api/beszel/agent-connect",
+			expectedPath:   "/api/safa/agent-connect",
 		},
 		{
 			name:           "existing path preservation",
 			inputURL:       "http://localhost:8080/custom/path",
 			expectedScheme: "ws",
-			expectedPath:   "/custom/path/api/beszel/agent-connect",
+			expectedPath:   "/custom/path/api/safa/agent-connect",
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			// Set up environment
-			t.Setenv("BESZEL_AGENT_HUB_URL", tc.inputURL)
-			t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+			t.Setenv("SAFA_AGENT_HUB_URL", tc.inputURL)
+			t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 			client, err := newWebSocketClient(agent)
 			require.NoError(t, err)
@@ -203,7 +203,7 @@ func TestWebSocketClient_GetOptions(t *testing.T) {
 
 			// Check headers
 			assert.Equal(t, "test-token", options.RequestHeader.Get("X-Token"))
-			assert.Equal(t, beszel.Version, options.RequestHeader.Get("X-Beszel"))
+			assert.Equal(t, safa.Version, options.RequestHeader.Get("X-Safa"))
 			assert.Contains(t, options.RequestHeader.Get("User-Agent"), "Mozilla/5.0")
 
 			// Test options caching
@@ -232,9 +232,9 @@ func TestWebSocketClient_TLSVerification(t *testing.T) {
 
 	newClient := func(t *testing.T, caCertFile string) *WebSocketClient {
 		t.Helper()
-		t.Setenv("BESZEL_AGENT_HUB_URL", server.URL)
-		t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
-		t.Setenv("BESZEL_AGENT_CA_CERT_FILE", caCertFile)
+		t.Setenv("SAFA_AGENT_HUB_URL", server.URL)
+		t.Setenv("SAFA_AGENT_TOKEN", "test-token")
+		t.Setenv("SAFA_AGENT_CA_CERT_FILE", caCertFile)
 		client, err := newWebSocketClient(agent)
 		require.NoError(t, err)
 		return client
@@ -279,9 +279,9 @@ func TestWebSocketClient_NonTLSConnection(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	t.Setenv("BESZEL_AGENT_HUB_URL", server.URL)
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
-	t.Setenv("BESZEL_AGENT_CA_CERT_FILE", "")
+	t.Setenv("SAFA_AGENT_HUB_URL", server.URL)
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_CA_CERT_FILE", "")
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
 	assert.Nil(t, client.getOptions().TlsConfig)
@@ -328,7 +328,7 @@ func TestGetTLSConfigErrors(t *testing.T) {
 			if tc.contents != nil {
 				require.NoError(t, os.WriteFile(tc.path, tc.contents, 0600))
 			}
-			t.Setenv("BESZEL_AGENT_CA_CERT_FILE", tc.path)
+			t.Setenv("SAFA_AGENT_CA_CERT_FILE", tc.path)
 
 			tlsConfig, err := getTLSConfig()
 			require.Error(t, err)
@@ -381,8 +381,8 @@ func TestWebSocketClient_VerifySignature(t *testing.T) {
 	require.NoError(t, err)
 
 	// Set up environment
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -450,8 +450,8 @@ func TestWebSocketClient_HandleHubRequest(t *testing.T) {
 	agent := createTestAgent(t)
 
 	// Set up environment
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -521,8 +521,8 @@ func (r *messageRecorder) OnMessage(_ *gws.Conn, message *gws.Message) {
 func TestWebSocketClient_HandlerErrorResponse(t *testing.T) {
 	agent := createTestAgent(t)
 	agent.proxmoxManager = nil
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
 
@@ -591,8 +591,8 @@ func TestGetUserAgent(t *testing.T) {
 func TestWebSocketClient_Close(t *testing.T) {
 	agent := createTestAgent(t)
 
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -619,8 +619,8 @@ func TestWebSocketClient_IgnoresStaleClose(t *testing.T) {
 func TestWebSocketClient_ConnectRateLimit(t *testing.T) {
 	agent := createTestAgent(t)
 
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -646,10 +646,10 @@ func TestGetToken(t *testing.T) {
 		assert.Equal(t, expectedToken, token)
 	})
 
-	t.Run("token from BESZEL_AGENT_TOKEN environment variable", func(t *testing.T) {
-		// Set BESZEL_AGENT_TOKEN env var (should take precedence)
-		expectedToken := "test-token-from-beszel-env"
-		t.Setenv("BESZEL_AGENT_TOKEN", expectedToken)
+	t.Run("token from SAFA_AGENT_TOKEN environment variable", func(t *testing.T) {
+		// Set SAFA_AGENT_TOKEN env var (should take precedence)
+		expectedToken := "test-token-from-safa-env"
+		t.Setenv("SAFA_AGENT_TOKEN", expectedToken)
 
 		token, err := getToken()
 		assert.NoError(t, err)
@@ -710,9 +710,9 @@ func TestGetToken(t *testing.T) {
 		assert.Equal(t, "", token)
 	})
 
-	t.Run("token from BESZEL_AGENT_TOKEN_FILE", func(t *testing.T) {
+	t.Run("token from SAFA_AGENT_TOKEN_FILE", func(t *testing.T) {
 		// Create a temporary token file
-		expectedToken := "test-token-from-beszel-file"
+		expectedToken := "test-token-from-safa-file"
 		tokenFile, err := os.CreateTemp("", "token-test-*.txt")
 		require.NoError(t, err)
 		defer os.Remove(tokenFile.Name())
@@ -721,8 +721,8 @@ func TestGetToken(t *testing.T) {
 		require.NoError(t, err)
 		tokenFile.Close()
 
-		// Set BESZEL_AGENT_TOKEN_FILE env var (should take precedence)
-		t.Setenv("BESZEL_AGENT_TOKEN_FILE", tokenFile.Name())
+		// Set SAFA_AGENT_TOKEN_FILE env var (should take precedence)
+		t.Setenv("SAFA_AGENT_TOKEN_FILE", tokenFile.Name())
 
 		token, err := getToken()
 		assert.NoError(t, err)
@@ -751,9 +751,9 @@ func TestGetToken(t *testing.T) {
 	})
 
 	t.Run("error when neither TOKEN nor TOKEN_FILE is set", func(t *testing.T) {
-		t.Setenv("BESZEL_AGENT_TOKEN", "")
+		t.Setenv("SAFA_AGENT_TOKEN", "")
 		t.Setenv("TOKEN", "")
-		t.Setenv("BESZEL_AGENT_TOKEN_FILE", "")
+		t.Setenv("SAFA_AGENT_TOKEN_FILE", "")
 		t.Setenv("TOKEN_FILE", "")
 
 		token, err := getToken()
@@ -833,8 +833,8 @@ func TestWebSocketClient_CloseIfStale(t *testing.T) {
 			}
 		}))
 		t.Cleanup(server.Close)
-		t.Setenv("BESZEL_AGENT_HUB_URL", server.URL)
-		t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+		t.Setenv("SAFA_AGENT_HUB_URL", server.URL)
+		t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 		client, err := newWebSocketClient(agent)
 		require.NoError(t, err)
 		require.NoError(t, client.Connect())
@@ -925,7 +925,7 @@ func TestGetHubHeaders(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("BESZEL_AGENT_HUB_HEADERS", tc.raw)
+			t.Setenv("SAFA_AGENT_HUB_HEADERS", tc.raw)
 			headers, err := getHubHeaders()
 			if tc.wantErr {
 				require.Error(t, err)
@@ -948,7 +948,7 @@ func TestGetHubHeadersErrorOmitsValues(t *testing.T) {
 		"Bad Name: " + secret,
 		secret,
 	} {
-		t.Setenv("BESZEL_AGENT_HUB_HEADERS", raw)
+		t.Setenv("SAFA_AGENT_HUB_HEADERS", raw)
 		_, err := getHubHeaders()
 		require.ErrorIs(t, err, errInvalidHubHeaders)
 		assert.NotContains(t, err.Error(), secret)
@@ -956,13 +956,13 @@ func TestGetHubHeadersErrorOmitsValues(t *testing.T) {
 }
 
 // TestWebSocketClient_GetOptionsHubHeaders verifies that
-// HUB_HEADERS values reach the handshake, and user supplied X-BESZEL values are ignored
+// HUB_HEADERS values reach the handshake, and user supplied X-SAFA values are ignored
 func TestWebSocketClient_GetOptionsHubHeaders(t *testing.T) {
 	agent := createTestAgent(t)
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
-	t.Setenv("BESZEL_AGENT_HUB_HEADERS",
-		"CF-Access-Client-Id: abc.access, User-Agent: curl/8.0, x-token: hijack, X-BESZEL: 0.0.1")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_HEADERS",
+		"CF-Access-Client-Id: abc.access, User-Agent: curl/8.0, x-token: hijack, X-SAFA: 0.0.1")
 
 	client, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -971,16 +971,16 @@ func TestWebSocketClient_GetOptionsHubHeaders(t *testing.T) {
 	assert.Equal(t, "abc.access", header.Get("Cf-Access-Client-Id"))
 	assert.Equal(t, "curl/8.0", header.Get("User-Agent"))
 	assert.Equal(t, "test-token", header.Get("X-Token"))
-	assert.Equal(t, beszel.Version, header.Get("X-Beszel"))
+	assert.Equal(t, safa.Version, header.Get("X-Safa"))
 }
 
 // TestNewWebSocketClientInvalidHubHeaders verifies that a malformed
 // HUB_HEADERS value fails client creation
 func TestNewWebSocketClientInvalidHubHeaders(t *testing.T) {
 	agent := createTestAgent(t)
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
-	t.Setenv("BESZEL_AGENT_HUB_HEADERS", "malfored-header")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_HEADERS", "malfored-header")
 
 	client, err := newWebSocketClient(agent)
 

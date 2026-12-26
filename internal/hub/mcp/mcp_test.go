@@ -16,14 +16,14 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/require"
 )
 
 // mcpServer builds the hub router mux (including the /mcp route) and returns
 // a real HTTP server for it.
-func mcpServer(t *testing.T, hub *beszelTests.TestHub) *httptest.Server {
+func mcpServer(t *testing.T, hub *safaTests.TestHub) *httptest.Server {
 	t.Helper()
 	baseRouter, err := apis.NewRouter(hub.TestApp)
 	require.NoError(t, err)
@@ -44,7 +44,7 @@ func mcpServer(t *testing.T, hub *beszelTests.TestHub) *httptest.Server {
 // authorization token set on every request, like real MCP clients do.
 func mcpClient(t *testing.T, serverURL string, token string) *mcpsdk.ClientSession {
 	t.Helper()
-	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "beszel-mcp-test", Version: "1.0.0"}, nil)
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "safa-mcp-test", Version: "1.0.0"}, nil)
 	transport := &mcpsdk.StreamableClientTransport{
 		Endpoint: serverURL + "/mcp",
 		HTTPClient: &http.Client{Transport: authRoundTripper{
@@ -75,9 +75,9 @@ func (a authRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 // createSystem adds a system owned by userId with the given name.
 // Values are applied after creation because the hub's create hook resets
 // info and status for new system records.
-func createSystem(t *testing.T, hub *beszelTests.TestHub, name string, userId string) *core.Record {
+func createSystem(t *testing.T, hub *safaTests.TestHub, name string, userId string) *core.Record {
 	t.Helper()
-	system, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	system, err := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  name,
 		"host":  "127.0.0.1",
 		"port":  "33914",
@@ -85,7 +85,7 @@ func createSystem(t *testing.T, hub *beszelTests.TestHub, name string, userId st
 	})
 	require.NoError(t, err)
 	// hardware details reported by the agent (id matches the system id)
-	_, err = beszelTests.CreateRecord(hub, "system_details", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "system_details", map[string]any{
 		"id":       system.Id,
 		"system":   system.Id,
 		"hostname": name,
@@ -109,18 +109,18 @@ func createSystem(t *testing.T, hub *beszelTests.TestHub, name string, userId st
 
 // createStatsRecord adds a 1m system_stats record for the system, with
 // created set to the given number of minutes ago for deterministic ordering.
-func createStatsRecord(t *testing.T, hub *beszelTests.TestHub, systemId string, stats map[string]any, minutesAgo int) {
+func createStatsRecord(t *testing.T, hub *safaTests.TestHub, systemId string, stats map[string]any, minutesAgo int) {
 	t.Helper()
 	createHistoryRecord(t, hub, "system_stats", systemId, "1m", stats, minutesAgo)
 }
 
 // createHistoryRecord adds a system_stats or container_stats record of the
 // given period, created the given number of minutes ago.
-func createHistoryRecord(t *testing.T, hub *beszelTests.TestHub, collection string, systemId string, period string, stats any, minutesAgo int) {
+func createHistoryRecord(t *testing.T, hub *safaTests.TestHub, collection string, systemId string, period string, stats any, minutesAgo int) {
 	t.Helper()
 	raw, err := json.Marshal(stats)
 	require.NoError(t, err)
-	record, err := beszelTests.CreateRecord(hub, collection, map[string]any{
+	record, err := safaTests.CreateRecord(hub, collection, map[string]any{
 		"system": systemId,
 		"type":   period,
 		"stats":  string(raw),
@@ -139,9 +139,9 @@ type testUser struct {
 }
 
 // newTestUser creates a user and their auth token.
-func newTestUser(t *testing.T, hub *beszelTests.TestHub, email string) testUser {
+func newTestUser(t *testing.T, hub *safaTests.TestHub, email string) testUser {
 	t.Helper()
-	user, err := beszelTests.CreateUser(hub, email, "password")
+	user, err := safaTests.CreateUser(hub, email, "password")
 	require.NoError(t, err)
 	token, err := user.NewAuthToken()
 	require.NoError(t, err)
@@ -150,16 +150,16 @@ func newTestUser(t *testing.T, hub *beszelTests.TestHub, email string) testUser 
 
 // setupHub creates a test hub with the MCP route registered, two users and
 // three systems (two for the first user), returning an httptest server for it.
-func setupHub(t *testing.T) (*beszelTests.TestHub, testUser, testUser, *httptest.Server, *core.Record) {
+func setupHub(t *testing.T) (*safaTests.TestHub, testUser, testUser, *httptest.Server, *core.Record) {
 	return setupHubWithShareAll(t, "false")
 }
 
 // setupHubWithShareAll is setupHub with an explicit SHARE_ALL_SYSTEMS value.
-func setupHubWithShareAll(t *testing.T, shareAllSystems string) (*beszelTests.TestHub, testUser, testUser, *httptest.Server, *core.Record) {
+func setupHubWithShareAll(t *testing.T, shareAllSystems string) (*safaTests.TestHub, testUser, testUser, *httptest.Server, *core.Record) {
 	t.Helper()
-	t.Setenv("BESZEL_HUB_MCP", "true")
-	t.Setenv("BESZEL_HUB_SHARE_ALL_SYSTEMS", shareAllSystems)
-	hub, err := beszelTests.NewTestHub(t.TempDir())
+	t.Setenv("SAFA_HUB_MCP", "true")
+	t.Setenv("SAFA_HUB_SHARE_ALL_SYSTEMS", shareAllSystems)
+	hub, err := safaTests.NewTestHub(t.TempDir())
 	require.NoError(t, err)
 	t.Cleanup(hub.Cleanup)
 	hub.StartHub()
@@ -208,7 +208,7 @@ func callToolError(t *testing.T, session *mcpsdk.ClientSession, name string, arg
 }
 
 func TestMcpNotRegistered(t *testing.T) {
-	hub, err := beszelTests.NewTestHub(t.TempDir())
+	hub, err := safaTests.NewTestHub(t.TempDir())
 	require.NoError(t, err)
 	t.Cleanup(hub.Cleanup)
 	hub.StartHub()
@@ -221,12 +221,12 @@ func TestMcpNotRegistered(t *testing.T) {
 
 func TestMcpUnauthorized(t *testing.T) {
 	hub, user, _, server, _ := setupHub(t)
-	hub.Settings().Meta.AppURL = "https://beszel.example.com/"
+	hub.Settings().Meta.AppURL = "https://safa.example.com/"
 	expiredToken, err := user.Record.NewStaticAuthToken(time.Millisecond)
 	require.NoError(t, err)
 	time.Sleep(1100 * time.Millisecond) // token exp has second precision
 
-	const settingsPage = "Settings > API Keys (https://beszel.example.com/settings/api-keys)"
+	const settingsPage = "Settings > API Keys (https://safa.example.com/settings/api-keys)"
 	tests := []struct {
 		name          string
 		authorization string
@@ -236,19 +236,19 @@ func TestMcpUnauthorized(t *testing.T) {
 		{
 			name:      "missing",
 			message:   `Missing API key. Create one in ` + settingsPage + ` and send it in the Authorization header as "Bearer <key>".`,
-			challenge: `Bearer realm="beszel"`,
+			challenge: `Bearer realm="safa"`,
 		},
 		{
 			name:          "invalid",
 			authorization: "Bearer not-a-token",
 			message:       `Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as "Bearer <key>".`,
-			challenge:     `Bearer realm="beszel", error="invalid_token", error_description="Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as 'Bearer <key>'."`,
+			challenge:     `Bearer realm="safa", error="invalid_token", error_description="Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as 'Bearer <key>'."`,
 		},
 		{
 			name:          "expired",
 			authorization: "Bearer " + expiredToken,
 			message:       `Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as "Bearer <key>".`,
-			challenge:     `Bearer realm="beszel", error="invalid_token", error_description="Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as 'Bearer <key>'."`,
+			challenge:     `Bearer realm="safa", error="invalid_token", error_description="Invalid, expired or revoked API key. Create a new one in ` + settingsPage + ` and send it in the Authorization header as 'Bearer <key>'."`,
 		},
 	}
 	for _, tt := range tests {
@@ -328,7 +328,7 @@ func TestMcpReverseProxyHost(t *testing.T) {
 	_, user, _, server, _ := setupHub(t)
 	// a reverse proxy on the same host connects over loopback but forwards
 	// the public Host header; this must not be rejected as DNS rebinding
-	res := mcpInitialize(t, server.URL, user.Token, "beszel.example.com")
+	res := mcpInitialize(t, server.URL, user.Token, "safa.example.com")
 	require.Equal(t, http.StatusOK, res.StatusCode)
 }
 
@@ -503,13 +503,13 @@ func TestMcpGetSystemStats(t *testing.T) {
 
 // createContainer adds a containers record (the current state of one
 // container, as written by the hub on each agent update).
-func createContainer(t *testing.T, hub *beszelTests.TestHub, id string, systemId string, fields map[string]any) {
+func createContainer(t *testing.T, hub *safaTests.TestHub, id string, systemId string, fields map[string]any) {
 	t.Helper()
 	data := map[string]any{"id": id, "system": systemId, "updated": time.Now().UTC().UnixMilli()}
 	for key, value := range fields {
 		data[key] = value
 	}
-	_, err := beszelTests.CreateRecord(hub, "containers", data)
+	_, err := safaTests.CreateRecord(hub, "containers", data)
 	require.NoError(t, err)
 }
 
@@ -650,7 +650,7 @@ func TestMcpListContainersState(t *testing.T) {
 func TestMcpListAlerts(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
 	session := mcpClient(t, server.URL, user.Token)
-	_, err := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name": "CPU", "user": user.Record.Id, "system": userSystem.Id, "value": 90,
 	})
 	require.NoError(t, err)
@@ -668,7 +668,7 @@ func TestMcpListAlerts(t *testing.T) {
 	require.Equal(t, map[string]any{userSystem.Id: "user-system-1"}, data["systems"])
 
 	// superuser sees all alerts
-	superuser, err := beszelTests.CreateSuperuser(hub, "mcp-superuser@example.com", "password")
+	superuser, err := safaTests.CreateSuperuser(hub, "mcp-superuser@example.com", "password")
 	require.NoError(t, err)
 	superToken, err := superuser.NewAuthToken()
 	require.NoError(t, err)
@@ -680,7 +680,7 @@ func TestMcpListAlerts(t *testing.T) {
 
 func TestMcpListAlertsStructuredState(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
-	_, err := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name": "NetworkMonitorLoss", "user": user.Record.Id, "system": userSystem.Id, "value": 10,
 		"state": map[string]any{"monitors": map[string]string{"monitor-1": "down"}},
 	})
@@ -990,7 +990,7 @@ func TestMcpTruncatedSystems(t *testing.T) {
 	hub, user, _, server, _ := setupHub(t)
 	// fill beyond the 200 record cap
 	for i := range 201 {
-		_, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+		_, err := safaTests.CreateRecord(hub, "systems", map[string]any{
 			"name":  fmt.Sprintf("bulk-system-%03d", i),
 			"host":  "127.0.0.1",
 			"users": []string{user.Record.Id},
@@ -1088,14 +1088,14 @@ func TestMcpLastSeen(t *testing.T) {
 
 // hubFindSystem reloads a system record for updates (create hooks reset fields).
 // findSystemByName returns the system record with the given (unique) name.
-func findSystemByName(t *testing.T, hub *beszelTests.TestHub, name string) *core.Record {
+func findSystemByName(t *testing.T, hub *safaTests.TestHub, name string) *core.Record {
 	t.Helper()
 	system, err := hub.FindFirstRecordByData("systems", "name", name)
 	require.NoError(t, err)
 	return system
 }
 
-func hubFindSystem(t *testing.T, hub *beszelTests.TestHub, systemId string) *core.Record {
+func hubFindSystem(t *testing.T, hub *safaTests.TestHub, systemId string) *core.Record {
 	t.Helper()
 	system, err := hub.FindRecordById("systems", systemId)
 	require.NoError(t, err)
@@ -1104,18 +1104,18 @@ func hubFindSystem(t *testing.T, hub *beszelTests.TestHub, systemId string) *cor
 
 func TestMcpListServices(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
-	_, err := beszelTests.CreateRecord(hub, "systemd_services", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "systemd_services", map[string]any{
 		"system": userSystem.Id, "name": "nginx.service", "state": 2, "sub": 3,
 		"cpu": 12.5, "cpuPeak": 30, "memory": 456789, "memPeak": 500000,
 		"updated": time.Now().UTC().UnixMilli(),
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "systemd_services", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "systemd_services", map[string]any{
 		"system": findSystemByName(t, hub, "user-system-2").Id, "name": "backup.timer", "state": 0, "sub": 5,
 		"cpu": 0.5, "memory": 900000,
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "systemd_services", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "systemd_services", map[string]any{
 		"system": findSystemByName(t, hub, "other-system").Id, "name": "cron.service", "state": 2,
 	})
 	require.NoError(t, err)
@@ -1153,26 +1153,26 @@ func TestMcpListServices(t *testing.T) {
 func TestMcpDiskHealth(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
 	userSystem2 := findSystemByName(t, hub, "user-system-2")
-	_, err := beszelTests.CreateRecord(hub, "smart_devices", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "smart_devices", map[string]any{
 		"system": userSystem.Id, "name": "nvme0n1", "model": "Samsung 990 Pro", "state": "PASSED",
 		"type": "ssd", "serial": "S6ZNF0", "firmware": "2B2QGXA7", "capacity": 1024110208,
 		"temp": 45, "hours": 12345, "cycles": 100,
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "smart_devices", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "smart_devices", map[string]any{
 		"system": userSystem2.Id, "name": "sda", "state": "FAILED",
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "smart_devices", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "smart_devices", map[string]any{
 		"system": findSystemByName(t, hub, "other-system").Id, "name": "sdb", "state": "FAILED",
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "zfs_pools", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "zfs_pools", map[string]any{
 		"system": userSystem.Id, "name": "tank", "display_name": "Tank", "health": "ONLINE",
 		"size": 4096, "alloc": 1024, "free": 3072, "updated": time.Now().UTC(),
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "zfs_pools", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "zfs_pools", map[string]any{
 		"system": userSystem2.Id, "name": "backup", "health": "DEGRADED", "updated": time.Now().UTC(),
 	})
 	require.NoError(t, err)
@@ -1214,13 +1214,13 @@ func TestMcpDiskHealth(t *testing.T) {
 
 func TestMcpNetworkMonitors(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
-	_, err := beszelTests.CreateRecord(hub, "network_monitors", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "network_monitors", map[string]any{
 		"system": userSystem.Id, "name": "DNS resolver", "target": "1.1.1.1", "protocol": "icmp", "interval": 60,
 		// response times are stored in microseconds
 		"enabled": true, "res": 12500, "resAvg1h": 11000, "resMin1h": 9000, "resMax1h": 40250, "loss1h": 0.5,
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "network_monitors", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "network_monitors", map[string]any{
 		"system": findSystemByName(t, hub, "user-system-2").Id, "target": "example.com", "protocol": "icmp",
 		"interval": 60, "enabled": true, "res": 80000, "loss1h": 12,
 	})
@@ -1258,7 +1258,7 @@ func TestMcpTruncatedNetworkMonitors(t *testing.T) {
 	hub, user, _, server, userSystem := setupHub(t)
 	// fill beyond the 200 record cap
 	for i := range 201 {
-		_, err := beszelTests.CreateRecord(hub, "network_monitors", map[string]any{
+		_, err := safaTests.CreateRecord(hub, "network_monitors", map[string]any{
 			"system": userSystem.Id, "target": fmt.Sprintf("10.0.%d.%d", i/256, i%256),
 			"protocol": "icmp", "interval": 60, "enabled": true,
 		})
@@ -1272,12 +1272,12 @@ func TestMcpTruncatedNetworkMonitors(t *testing.T) {
 
 func TestMcpListAlertEvents(t *testing.T) {
 	hub, user, other, server, userSystem := setupHub(t)
-	_, err := beszelTests.CreateRecord(hub, "alerts_history", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "alerts_history", map[string]any{
 		"user": user.Record.Id, "system": userSystem.Id, "alert_id": "alert-1",
 		"name": "CPU", "value": 95.5,
 	})
 	require.NoError(t, err)
-	_, err = beszelTests.CreateRecord(hub, "alerts_history", map[string]any{
+	_, err = safaTests.CreateRecord(hub, "alerts_history", map[string]any{
 		"user": other.Record.Id, "system": getSystemIdByName(t, hub, "other-system"), "alert_id": "alert-2",
 		"name": "Memory", "value": 91,
 	})
@@ -1296,7 +1296,7 @@ func TestMcpListAlertEvents(t *testing.T) {
 	require.Equal(t, map[string]any{userSystem.Id: "user-system-1"}, data["systems"])
 
 	// superuser sees all events
-	superuser, err := beszelTests.CreateSuperuser(hub, "mcp-events-super@example.com", "password")
+	superuser, err := safaTests.CreateSuperuser(hub, "mcp-events-super@example.com", "password")
 	require.NoError(t, err)
 	superToken, err := superuser.NewAuthToken()
 	require.NoError(t, err)
@@ -1341,7 +1341,7 @@ func TestMcpListAlertEventsValueSchemaDescribesThreshold(t *testing.T) {
 }
 
 // getSystemIdByName returns a system's id by exact name.
-func getSystemIdByName(t *testing.T, hub *beszelTests.TestHub, name string) string {
+func getSystemIdByName(t *testing.T, hub *safaTests.TestHub, name string) string {
 	t.Helper()
 	system, err := hub.FindFirstRecordByFilter("systems", "name = {:name}", dbx.Params{"name": name})
 	require.NoError(t, err)

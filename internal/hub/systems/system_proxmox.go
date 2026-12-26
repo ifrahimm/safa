@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"

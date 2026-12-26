@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/smart"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/smart"
 )
 
 // emmcSysfsRoot is a test hook; production value is "/sys".

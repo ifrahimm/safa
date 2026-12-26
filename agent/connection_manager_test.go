@@ -99,7 +99,7 @@ func TestConnectionManager_StateTransitions(t *testing.T) {
 func TestConnectionManager_EventHandling(t *testing.T) {
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "true")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "true")
 	cm.wsClient = &WebSocketClient{
 		hubURL: &url.URL{
 			Host: "localhost:8080",
@@ -232,15 +232,15 @@ func TestConnectionManager_WebSocketConnectionFlow(t *testing.T) {
 	assert.Equal(t, Disconnected, cm.State, "State should remain Disconnected after failed connection")
 
 	// Test with invalid URL
-	t.Setenv("BESZEL_AGENT_HUB_URL", "1,33%")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "1,33%")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	_, err2 := newWebSocketClient(agent)
 	assert.Error(t, err2, "WebSocket client creation should fail with invalid URL")
 
 	// Test with missing token
-	t.Setenv("BESZEL_AGENT_HUB_URL", "http://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "")
+	t.Setenv("SAFA_AGENT_HUB_URL", "http://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "")
 
 	_, err3 := newWebSocketClient(agent)
 	assert.Error(t, err3, "WebSocket client creation should fail without token")
@@ -248,7 +248,7 @@ func TestConnectionManager_WebSocketConnectionFlow(t *testing.T) {
 
 // TestConnectionManager_ReconnectionLogic tests reconnection prevention logic
 func TestConnectionManager_ReconnectionLogic(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "true")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "true")
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
 	cm.eventChan = make(chan ConnectionEvent, 1)
@@ -267,7 +267,7 @@ func TestConnectionManager_ReconnectionLogic(t *testing.T) {
 }
 
 func TestWebSocketDisconnectStartsSSH(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "false")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "false")
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
 	cm.serverOptions = createTestServerOptions(t)
@@ -285,7 +285,7 @@ func TestWebSocketDisconnectStartsSSH(t *testing.T) {
 }
 
 // TestConnectionManager_TickerSurvivesStaleDisconnect reproduces the freeze from
-// https://github.com/henrygd/beszel/issues/2326: a reconnect attempt's handshake
+// https://github.com/ifrahimm/safa/issues/2326: a reconnect attempt's handshake
 // can fail asynchronously (after connect() already returned with a nil error)
 // while the manager is still in the Disconnected state. Previously the ticker
 // was only re-armed from connect()'s synchronous error branch, so once that
@@ -334,8 +334,8 @@ func TestConnectionManager_ConnectWithRateLimit(t *testing.T) {
 	cm := agent.connectionManager
 
 	// Set up environment for WebSocket client creation
-	t.Setenv("BESZEL_AGENT_HUB_URL", "ws://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "ws://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	// Create WebSocket client
 	wsClient, err := newWebSocketClient(agent)
@@ -431,9 +431,9 @@ func TestConnectionManager_StartWithInvalidConfig(t *testing.T) {
 func TestConnectionManager_StartRejectsInvalidCACertFile(t *testing.T) {
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
-	t.Setenv("BESZEL_AGENT_HUB_URL", "https://hub.example.com")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
-	t.Setenv("BESZEL_AGENT_CA_CERT_FILE", t.TempDir())
+	t.Setenv("SAFA_AGENT_HUB_URL", "https://hub.example.com")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_CA_CERT_FILE", t.TempDir())
 
 	err := cm.Start(t.Context(), ServerOptions{})
 	require.Error(t, err)
@@ -452,8 +452,8 @@ func TestConnectionManager_CloseWebSocket(t *testing.T) {
 	}, "Should not panic when closing nil WebSocket client")
 
 	// Set up environment and create WebSocket client
-	t.Setenv("BESZEL_AGENT_HUB_URL", "ws://localhost:8080")
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", "ws://localhost:8080")
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 
 	wsClient, err := newWebSocketClient(agent)
 	require.NoError(t, err)
@@ -511,7 +511,7 @@ func TestShouldExitOnErr(t *testing.T) {
 		},
 		{
 			name:     "env var true, matching error with extra context",
-			err:      createDialErr("lookup beszel.server.lan on [::1]:53: read udp [::1]:44557->[::1]:53: read: connection refused"),
+			err:      createDialErr("lookup safa.server.lan on [::1]:53: read udp [::1]:44557->[::1]:53: read: connection refused"),
 			envValue: "true",
 			expected: true,
 		},

@@ -10,7 +10,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/auth"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 )
@@ -29,7 +29,7 @@ func (p *roleTestProvider) FetchAuthUser(*oauth2.Token) (*auth.AuthUser, error) 
 
 func TestOAuthUserRole(t *testing.T) {
 	t.Setenv("USER_CREATION", "true")
-	const provider = "beszel-role-test"
+	const provider = "safa-role-test"
 	auth.Providers[provider] = func() auth.Provider { return &roleTestProvider{} }
 	t.Cleanup(func() { delete(auth.Providers, provider) })
 
@@ -55,7 +55,7 @@ func TestOAuthUserRole(t *testing.T) {
 		t.Run(tc.createData+"/default="+tc.defaultRole, func(t *testing.T) {
 			t.Setenv("OAUTH_DEFAULT_USER_ROLE", tc.defaultRole)
 			createData := tc.createData
-			h, err := beszelTests.NewTestHub(t.TempDir())
+			h, err := safaTests.NewTestHub(t.TempDir())
 			require.NoError(t, err)
 			defer h.Cleanup()
 			h.StartHub()
@@ -99,7 +99,7 @@ func TestEnvBootstrapUserIsAdmin(t *testing.T) {
 	t.Setenv("USER_EMAIL", "bootstrap@example.com")
 	t.Setenv("USER_PASSWORD", "password12345")
 	t.Setenv("OAUTH_DEFAULT_USER_ROLE", "readonly")
-	h, err := beszelTests.NewTestHub(t.TempDir())
+	h, err := safaTests.NewTestHub(t.TempDir())
 	require.NoError(t, err)
 	defer h.Cleanup()
 	h.StartHub()
@@ -114,7 +114,7 @@ func TestInternalUserRole(t *testing.T) {
 	t.Setenv("OAUTH_DEFAULT_USER_ROLE", "readonly")
 	for _, role := range []string{"", "user", "admin", "readonly"} {
 		t.Run("role="+role, func(t *testing.T) {
-			h, err := beszelTests.NewTestHub(t.TempDir())
+			h, err := safaTests.NewTestHub(t.TempDir())
 			require.NoError(t, err)
 			defer h.Cleanup()
 			h.StartHub()

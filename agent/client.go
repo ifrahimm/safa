@@ -17,10 +17,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/lxzan/gws"
@@ -220,10 +220,10 @@ func (client *WebSocketClient) getOptions() *gws.ClientOption {
 	} else {
 		client.hubURL.Scheme = "ws"
 	}
-	client.hubURL.Path = path.Join(client.hubURL.Path, "api/beszel/agent-connect")
+	client.hubURL.Path = path.Join(client.hubURL.Path, "api/safa/agent-connect")
 
-	// make sure BESZEL_AGENT_ALL_PROXY works (GWS only checks ALL_PROXY)
-	if val := os.Getenv("BESZEL_AGENT_ALL_PROXY"); val != "" {
+	// make sure SAFA_AGENT_ALL_PROXY works (GWS only checks ALL_PROXY)
+	if val := os.Getenv("SAFA_AGENT_ALL_PROXY"); val != "" {
 		os.Setenv("ALL_PROXY", val)
 	}
 
@@ -233,16 +233,16 @@ func (client *WebSocketClient) getOptions() *gws.ClientOption {
 		RequestHeader: http.Header{
 			"User-Agent": []string{getUserAgent()},
 			"X-Token":    []string{client.token},
-			"X-Beszel":   []string{beszel.Version},
+			"X-Safa":   []string{safa.Version},
 		},
 		NewDialer: func() (gws.Dialer, error) {
 			return agentDialer{client.agent.connectionManager.ctx}, nil
 		},
 	}
 
-	// hub rejects a handshake without a valid X-Token or X-Beszel, ignoring user supplied values
+	// hub rejects a handshake without a valid X-Token or X-Safa, ignoring user supplied values
 	for name, values := range client.hubHeaders {
-		if name == "X-Token" || name == "X-Beszel" {
+		if name == "X-Token" || name == "X-Safa" {
 			slog.Warn("Ignoring reserved header in HUB_HEADERS", "header", name)
 			continue
 		}

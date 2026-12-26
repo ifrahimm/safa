@@ -6,8 +6,8 @@ node_modules/
 build
 dist
 *.exe
-beszel-agent
-beszel_data*
+safa-agent
+safa_data*
 pb_data
 data
 temp
@@ -17,6 +17,14 @@ temp
 .idea*
 *.swc
 __debug_*
+.agents
+.superpowers
+
+# Deployment secrets and local deployment files
+deploy/
+*.env
+.env
+.env.*
 
 # Git and version control
 .git

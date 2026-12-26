@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 const (

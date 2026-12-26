@@ -17,8 +17,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 var amdSysfsSleep = time.Sleep
@@ -189,7 +189,7 @@ func (gm *GPUManager) updateAmdGpuData(cardPath string) bool {
 	memUsed, memUsedErr := readSysfsFloat(filepath.Join(devicePath, "mem_info_vram_used"))
 	memTotal, _ := readSysfsFloat(filepath.Join(devicePath, "mem_info_vram_total"))
 	// On a unified memory device (APU) the GPU mostly uses system memory through GTT, so add it to the
-	// memory used and total (https://github.com/henrygd/beszel/issues/1569#issuecomment-3837640484).
+	// memory used and total (https://github.com/ifrahimm/safa/issues/1569#issuecomment-3837640484).
 	// On a discrete card GTT is just mappable system RAM, not VRAM, and must not inflate the numbers.
 	if amdGpuIsUnifiedMemory(devicePath, memTotal) {
 		if gttUsed, err := readSysfsFloat(filepath.Join(devicePath, "mem_info_gtt_used")); err == nil && gttUsed > 0 {
@@ -300,7 +300,7 @@ var amdSysfsBackoff = newSysfsBackoff()
 // Slow successes are not backed off, since a stalled host can delay a healthy read.
 // When the amdgpu driver can't reach the SMU, reads can busy-wait in the kernel for
 // several seconds before failing, which burns a CPU core on every poll
-// (https://github.com/henrygd/beszel/issues/2699).
+// (https://github.com/ifrahimm/safa/issues/2699).
 type sysfsBackoff struct {
 	sync.Mutex
 	entries map[string]*sysfsBackoffEntry

@@ -1,0 +1,11 @@
+services:
+  safa-agent:
+    image: safa-agent-fork:v1
+    container_name: safa-agent
+    restart: unless-stopped
+    network_mode: host
+    env_file: ./agent.env
+    volumes:
+      - ./agent_data:/var/lib/safa-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro

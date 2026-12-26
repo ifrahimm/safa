@@ -8,8 +8,8 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/hub/systems"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/hub/systems"
 )
 
 // generateMonitorID creates a stable hash ID for a monitor based on its configuration and the system it belongs to.

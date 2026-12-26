@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -106,7 +106,7 @@ func TestLHMStopsAfterNoSensors(t *testing.T) {
 		isRunning: true,
 		stdin:     &nopWriteCloser{},
 		scanner:   bufio.NewScanner(strings.NewReader("\n\n\n")),
-		execPath:  filepath.Join(dir, "beszel_lhm.exe"),
+		execPath:  filepath.Join(dir, "safa_lhm.exe"),
 		tempDir:   dir,
 	}
 	for range 3 {

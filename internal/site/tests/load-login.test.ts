@@ -19,7 +19,7 @@ function client({
 	authMethodsFailures = 0,
 	refresh = (_signal: AbortSignal) => Promise.resolve(success()),
 } = {}) {
-	const pb = new PocketBase("http://localhost/beszel/")
+	const pb = new PocketBase("http://localhost/safa/")
 	const requests: string[] = []
 	let authMethodsRequests = 0
 	pb.beforeSend = (url, options) => ({
@@ -69,7 +69,7 @@ describe("initial login authentication", () => {
 		expect(pb.authStore.record?.id).toBe("test-user")
 		expect(pb.authStore.isValid).toBe(true)
 		expect(requests.filter((path) => path.endsWith("/auth-refresh"))).toEqual([
-			"/beszel/api/collections/users/auth-refresh",
+			"/safa/api/collections/users/auth-refresh",
 		])
 	})
 

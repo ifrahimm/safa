@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/blang/semver"
 	"github.com/fxamacker/cbor/v2"
@@ -206,7 +206,7 @@ func TestStartServer(t *testing.T) {
 }
 
 func TestStartServerDisableSSH(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "true")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "true")
 
 	agent := createTestAgent(t)
 
@@ -243,7 +243,7 @@ func TestStopServerDoesNotBlockWhenEventQueueFull(t *testing.T) {
 }
 
 func TestSSHConnectionFallbackLifecycle(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "false")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "false")
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
 	cm.eventChan = make(chan ConnectionEvent, 4)
@@ -304,8 +304,8 @@ func TestSSHConnectionFallbackLifecycle(t *testing.T) {
 	}))
 	defer hub.Close()
 	defer release()
-	t.Setenv("BESZEL_AGENT_HUB_URL", hub.URL)
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", hub.URL)
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 	cm.wsClient, err = newWebSocketClient(agent)
 	require.NoError(t, err)
 
@@ -392,7 +392,7 @@ func (s *offeredKeySigner) Sign(rand io.Reader, data []byte) (*gossh.Signature, 
 // The public key handler runs when a key is offered, before the client signs
 // anything, so it must not be what marks an SSH connection as established.
 func TestSSHPublicKeyOfferIsNotAConnection(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "false")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "false")
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
 	cm.eventChan = make(chan ConnectionEvent, 4)
@@ -461,7 +461,7 @@ func TestSSHPublicKeyOfferIsNotAConnection(t *testing.T) {
 // agent and returns its address and a client config that can authenticate.
 func startSSHFallbackServer(t *testing.T) (*Agent, string, *gossh.ClientConfig) {
 	t.Helper()
-	t.Setenv("BESZEL_AGENT_DISABLE_SSH", "false")
+	t.Setenv("SAFA_AGENT_DISABLE_SSH", "false")
 	agent := createTestAgent(t)
 	cm := agent.connectionManager
 	cm.eventChan = make(chan ConnectionEvent, 4)
@@ -714,20 +714,20 @@ func TestExtractHubVersion(t *testing.T) {
 		expectError     bool
 	}{
 		{
-			name:            "valid beszel client version with underscore",
-			clientVersion:   "SSH-2.0-beszel_0.11.1",
+			name:            "valid safa client version with underscore",
+			clientVersion:   "SSH-2.0-safa_0.11.1",
 			expectedVersion: "0.11.1",
 			expectError:     false,
 		},
 		{
-			name:            "valid beszel client version with beta",
-			clientVersion:   "SSH-2.0-beszel_1.0.0-beta",
+			name:            "valid safa client version with beta",
+			clientVersion:   "SSH-2.0-safa_1.0.0-beta",
 			expectedVersion: "1.0.0-beta",
 			expectError:     false,
 		},
 		{
-			name:            "valid beszel client version with rc",
-			clientVersion:   "SSH-2.0-beszel_0.12.0-rc1",
+			name:            "valid safa client version with rc",
+			clientVersion:   "SSH-2.0-safa_0.12.0-rc1",
 			expectedVersion: "0.12.0-rc1",
 			expectError:     false,
 		},
@@ -739,7 +739,7 @@ func TestExtractHubVersion(t *testing.T) {
 		},
 		{
 			name:          "malformed version string without underscore",
-			clientVersion: "SSH-2.0-beszel",
+			clientVersion: "SSH-2.0-safa",
 			expectError:   true,
 		},
 		{
@@ -749,13 +749,13 @@ func TestExtractHubVersion(t *testing.T) {
 		},
 		{
 			name:            "version string with underscore but no version",
-			clientVersion:   "beszel_",
+			clientVersion:   "safa_",
 			expectedVersion: "",
 			expectError:     true,
 		},
 		{
 			name:            "version with patch and build metadata",
-			clientVersion:   "SSH-2.0-beszel_1.2.3+build.123",
+			clientVersion:   "SSH-2.0-safa_1.2.3+build.123",
 			expectedVersion: "1.2.3+build.123",
 			expectError:     false,
 		},
@@ -787,7 +787,7 @@ func TestGetHubVersion(t *testing.T) {
 	// Mock SSH context that implements the ssh.Context interface
 	mockCtx := &mockSSHContext{
 		sessionID:     "test-session-123",
-		clientVersion: "SSH-2.0-beszel_0.12.0",
+		clientVersion: "SSH-2.0-safa_0.12.0",
 	}
 
 	// Test first call - should extract version
@@ -795,14 +795,14 @@ func TestGetHubVersion(t *testing.T) {
 	assert.Equal(t, "0.12.0", version.String())
 
 	// Test that version reflects the current client version (no stale caching)
-	mockCtx.clientVersion = "SSH-2.0-beszel_0.11.0"
+	mockCtx.clientVersion = "SSH-2.0-safa_0.11.0"
 	version = agent.getHubVersion(mockCtx)
 	assert.Equal(t, "0.11.0", version.String())
 
-	// Test with invalid version string (non-beszel client)
+	// Test with invalid version string (non-safa client)
 	mockCtx.clientVersion = "SSH-2.0-OpenSSH_8.0"
 	version = agent.getHubVersion(mockCtx)
-	assert.Equal(t, "0.0.0", version.String()) // Should be empty version for non-beszel clients
+	assert.Equal(t, "0.0.0", version.String()) // Should be empty version for non-safa clients
 
 	// Test with no client version
 	mockCtx.clientVersion = ""
@@ -827,7 +827,7 @@ func (m *mockSSHContext) ClientVersion() string {
 }
 
 func (m *mockSSHContext) ServerVersion() string {
-	return "SSH-2.0-beszel_test"
+	return "SSH-2.0-safa_test"
 }
 
 func (m *mockSSHContext) Value(key interface{}) interface{} {
@@ -966,7 +966,7 @@ func createTestCombinedData() *system.CombinedData {
 
 // TestGetHubVersionConcurrent guards against a regression of the
 // "concurrent map writes" panic previously caused by a shared, unsynchronized
-// hubVersions cache (see https://github.com/henrygd/beszel/issues/2128).
+// hubVersions cache (see https://github.com/ifrahimm/safa/issues/2128).
 // getHubVersion no longer shares mutable state between sessions, so calling
 // it concurrently from many goroutines must be safe under `go test -race`.
 func TestGetHubVersionConcurrent(t *testing.T) {
@@ -981,7 +981,7 @@ func TestGetHubVersionConcurrent(t *testing.T) {
 			defer wg.Done()
 			ctx := &mockSSHContext{
 				sessionID:     fmt.Sprintf("session-%d", i),
-				clientVersion: "SSH-2.0-beszel_0.12.0",
+				clientVersion: "SSH-2.0-safa_0.12.0",
 			}
 			version := agent.getHubVersion(ctx)
 			assert.Equal(t, "0.12.0", version.String())
@@ -1108,8 +1108,8 @@ func TestLegacyHubGetsSinglePayload(t *testing.T) {
 		clientVersion string
 		cborFormat    bool
 	}{
-		{name: "legacy cbor hub 0.12.0", clientVersion: "SSH-2.0-beszel_0.12.0", cborFormat: true},
-		{name: "legacy json hub 0.11.1", clientVersion: "SSH-2.0-beszel_0.11.1", cborFormat: false},
+		{name: "legacy cbor hub 0.12.0", clientVersion: "SSH-2.0-safa_0.12.0", cborFormat: true},
+		{name: "legacy json hub 0.11.1", clientVersion: "SSH-2.0-safa_0.11.1", cborFormat: false},
 		{name: "unparsable client version", clientVersion: "SSH-2.0-OpenSSH_8.0", cborFormat: false},
 	}
 
@@ -1160,7 +1160,7 @@ func TestLegacyHubGetsSinglePayload(t *testing.T) {
 // MinVersionAgentResponse sends a CBOR request and must get exactly one
 // AgentResponse with populated system data and a clean exit.
 func TestModernHubRequestResponse(t *testing.T) {
-	client := dialTestAgentClient(t, "SSH-2.0-beszel_0.21.0")
+	client := dialTestAgentClient(t, "SSH-2.0-safa_0.21.0")
 
 	session, err := client.NewSession()
 	require.NoError(t, err)

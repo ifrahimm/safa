@@ -13,13 +13,13 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbTests "ganigeorgiev.com/pocketbase/pocketbase/tests"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestCollectionRulesDefault(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	const isUserMatchesUser = `@request.auth.id != "" && user = @request.auth.id`
@@ -188,7 +188,7 @@ func TestCollectionRulesDefault(t *testing.T) {
 
 func TestCollectionRulesShareAllSystems(t *testing.T) {
 	t.Setenv("SHARE_ALL_SYSTEMS", "true")
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	const isUser = `@request.auth.id != ""`
@@ -317,7 +317,7 @@ func TestCollectionRulesShareAllSystems(t *testing.T) {
 
 func TestDisablePasswordAuth(t *testing.T) {
 	t.Setenv("DISABLE_PASSWORD_AUTH", "true")
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	usersCollection, err := hub.FindCollectionByNameOrId("users")
@@ -327,7 +327,7 @@ func TestDisablePasswordAuth(t *testing.T) {
 
 func TestUserCreation(t *testing.T) {
 	t.Setenv("USER_CREATION", "true")
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	usersCollection, err := hub.FindCollectionByNameOrId("users")
@@ -337,7 +337,7 @@ func TestUserCreation(t *testing.T) {
 
 func TestMFAOtp(t *testing.T) {
 	t.Setenv("MFA_OTP", "true")
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	usersCollection, err := hub.FindCollectionByNameOrId("users")
@@ -352,45 +352,45 @@ func TestMFAOtp(t *testing.T) {
 }
 
 func TestApiCollectionsAuthRules(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 
 	hub.StartHub()
 
-	user1, _ := beszelTests.CreateUser(hub, "user1@example.com", "password")
+	user1, _ := safaTests.CreateUser(hub, "user1@example.com", "password")
 	user1Token, _ := user1.NewAuthToken()
 
-	user2, _ := beszelTests.CreateUser(hub, "user2@example.com", "password")
+	user2, _ := safaTests.CreateUser(hub, "user2@example.com", "password")
 	// user2Token, _ := user2.NewAuthToken()
 
-	userReadonly, _ := beszelTests.CreateUserWithRole(hub, "userreadonly@example.com", "password", "readonly")
+	userReadonly, _ := safaTests.CreateUserWithRole(hub, "userreadonly@example.com", "password", "readonly")
 	userReadonlyToken, _ := userReadonly.NewAuthToken()
 
-	userAdmin, _ := beszelTests.CreateUserWithRole(hub, "useradmin@example.com", "password", "admin")
+	userAdmin, _ := safaTests.CreateUserWithRole(hub, "useradmin@example.com", "password", "admin")
 	userAdminToken, _ := userAdmin.NewAuthToken()
 
-	userOneSystem, _ := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	userOneSystem, _ := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  "system1",
 		"users": []string{user1.Id},
 		"host":  "127.0.0.1",
 	})
 
-	sharedSystem, _ := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	sharedSystem, _ := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  "system2",
 		"users": []string{user1.Id, user2.Id, userAdmin.Id},
 		"host":  "127.0.0.2",
 	})
 
-	userTwoSystem, _ := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	userTwoSystem, _ := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  "system3",
 		"users": []string{user2.Id},
 		"host":  "127.0.0.2",
 	})
 
-	userOneAlert, _ := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	userOneAlert, _ := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name": "CPU", "system": userOneSystem.Id, "user": user1.Id, "value": 80,
 	})
-	userTwoAlert, _ := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	userTwoAlert, _ := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name": "CPU", "system": userTwoSystem.Id, "user": user2.Id, "value": 80,
 	})
 
@@ -416,7 +416,7 @@ func TestApiCollectionsAuthRules(t *testing.T) {
 	require.NoError(t, multipartWriter.Close())
 	multipartContentType := multipartWriter.FormDataContentType()
 
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		{
 			Name:   "Users can only list their own alerts",
 			Method: http.MethodGet,

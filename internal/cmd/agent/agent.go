@@ -9,11 +9,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/agent"
-	"github.com/henrygd/beszel/agent/health"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/ghupdate"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/agent"
+	"github.com/ifrahimm/safa/agent/health"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/ghupdate"
 	"github.com/spf13/pflag"
 	"golang.org/x/crypto/ssh"
 )
@@ -21,7 +21,7 @@ import (
 type noKeyProvidedError struct{}
 
 func (noKeyProvidedError) Error() string {
-	return "no key provided: must set -key flag, KEY env var, or KEY_FILE env var. Use 'beszel-agent help' for usage"
+	return "no key provided: must set -key flag, KEY env var, or KEY_FILE env var. Use 'safa-agent help' for usage"
 }
 
 // parseKeyOrFile parses inline SSH public key material, falling back to
@@ -48,7 +48,7 @@ func parseKeyOrFile(value string) ([]ssh.PublicKey, error) {
 type cmdOptions struct {
 	key    string // key is the public key(s) for SSH authentication.
 	listen string // listen is the address or port to listen on.
-	hubURL string // hubURL is the URL of the Beszel hub.
+	hubURL string // hubURL is the URL of the Safa hub.
 	token  string // token is the token to use for authentication.
 }
 
@@ -77,9 +77,9 @@ func (opts *cmdOptions) parse() bool {
 	// pflag.CommandLine.ParseErrorsWhitelist.UnknownFlags = true
 	pflag.StringVarP(&opts.key, "key", "k", "", "Public key(s) for SSH authentication: inline key material or path to a key file")
 	pflag.StringVarP(&opts.listen, "listen", "l", "", "Address or port to listen on")
-	pflag.StringVarP(&opts.hubURL, "url", "u", "", "URL of the Beszel hub")
+	pflag.StringVarP(&opts.hubURL, "url", "u", "", "URL of the Safa hub")
 	pflag.StringVarP(&opts.token, "token", "t", "", "Token to use for authentication")
-	chinaMirrors := pflag.BoolP("china-mirrors", "c", false, "Use mirror for update (gh.beszel.dev) instead of GitHub")
+	chinaMirrors := pflag.BoolP("china-mirrors", "c", false, "Retained for compatibility; updates use GitHub directly")
 	if ghupdate.SelfUpdateDisabled {
 		_ = pflag.CommandLine.MarkHidden("china-mirrors")
 	}
@@ -124,7 +124,7 @@ func (opts *cmdOptions) parse() bool {
 	// Must run after pflag.Parse()
 	switch {
 	case *version:
-		fmt.Println(beszel.AppName+"-agent", beszel.Version)
+		fmt.Println(safa.AppName+"-agent", safa.Version)
 		return true
 	case *help || subcommand == "help":
 		pflag.Usage()

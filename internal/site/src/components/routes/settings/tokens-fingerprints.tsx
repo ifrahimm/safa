@@ -31,7 +31,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { AppleIcon, DockerIcon, FreeBsdIcon, TuxIcon, WindowsIcon } from "@/components/ui/icons"
+import { DockerIcon, FreeBsdIcon, TuxIcon, WindowsIcon } from "@/components/ui/icons"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -151,7 +151,7 @@ const SectionUniversalToken = memo(() => {
 
 	async function updateToken(enable: number = -1, permanent: number = -1) {
 		// enable: 0 for disable, 1 for enable, -1 (unset) for get current state
-		const data = await pb.send(`/api/beszel/universal-token`, {
+		const data = await pb.send(`/api/safa/universal-token`, {
 			method: "POST",
 			body: {
 				token,
@@ -273,11 +273,6 @@ const ActionsButtonUniversalToken = memo(({ token, checked }: { token: string; c
 			icons: [TuxIcon],
 		},
 		{
-			text: t({ message: "Homebrew command", context: "Button to copy install command" }),
-			onClick: () => copyLinuxCommand(port, publicKey, token, true),
-			icons: [TuxIcon, AppleIcon],
-		},
-		{
 			text: t({ message: "Windows command", context: "Button to copy install command" }),
 			onClick: () => copyWindowsCommand(port, publicKey, token),
 			icons: [WindowsIcon],
@@ -289,7 +284,7 @@ const ActionsButtonUniversalToken = memo(({ token, checked }: { token: string; c
 		},
 		{
 			text: t`Manual setup instructions`,
-			url: "https://beszel.dev/guide/agent-installation#binary",
+			url: "https://github.com/ifrahimm/safa",
 			icons: [ExternalLinkIcon],
 		},
 	]

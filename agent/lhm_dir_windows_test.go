@@ -20,13 +20,13 @@ func TestRemoveOutdatedLHM(t *testing.T) {
 		require.NoError(t, os.WriteFile(path, []byte("x"), 0o644))
 	}
 	// helper files extracted straight into the base dir by older releases
-	write("beszel_lhm.exe")
+	write("safa_lhm.exe")
 	write("LibreHardwareMonitorLib.dll")
-	write("beszel_lhm.exe.config")
-	write("beszel_lhm.pdb")
+	write("safa_lhm.exe.config")
+	write("safa_lhm.pdb")
 	// helpers from other agent versions, and the current one
-	write("lhm-0.20.0/beszel_lhm.exe")
-	write("lhm-0.21.2/beszel_lhm.exe")
+	write("lhm-0.20.0/safa_lhm.exe")
+	write("lhm-0.21.2/safa_lhm.exe")
 	write("lhm-0.21.2/LibreHardwareMonitorLib.dll")
 	// unrelated entries
 	write("smartmontools/smartctl.exe")
@@ -38,10 +38,10 @@ func TestRemoveOutdatedLHM(t *testing.T) {
 		_, err := os.Stat(filepath.Join(base, filepath.FromSlash(name)))
 		return err == nil
 	}
-	for _, name := range []string{"beszel_lhm.exe", "LibreHardwareMonitorLib.dll", "beszel_lhm.exe.config", "beszel_lhm.pdb", "lhm-0.20.0"} {
+	for _, name := range []string{"safa_lhm.exe", "LibreHardwareMonitorLib.dll", "safa_lhm.exe.config", "safa_lhm.pdb", "lhm-0.20.0"} {
 		assert.False(t, exists(name), "%s should be removed", name)
 	}
-	for _, name := range []string{"lhm-0.21.2/beszel_lhm.exe", "lhm-0.21.2/LibreHardwareMonitorLib.dll", "smartmontools/smartctl.exe", "notes.txt"} {
+	for _, name := range []string{"lhm-0.21.2/safa_lhm.exe", "lhm-0.21.2/LibreHardwareMonitorLib.dll", "smartmontools/smartctl.exe", "notes.txt"} {
 		assert.True(t, exists(name), "%s should be kept", name)
 	}
 }
@@ -52,7 +52,7 @@ func TestRemoveOutdatedLHMIgnoresErrors(t *testing.T) {
 
 	// a locked file (here an open handle) is skipped without stopping the cleanup
 	base := t.TempDir()
-	locked := filepath.Join(base, "beszel_lhm.exe")
+	locked := filepath.Join(base, "safa_lhm.exe")
 	require.NoError(t, os.WriteFile(locked, []byte("x"), 0o644))
 	f, err := os.Open(locked)
 	require.NoError(t, err)
@@ -65,11 +65,11 @@ func TestRemoveOutdatedLHMIgnoresErrors(t *testing.T) {
 
 func TestCopyMissingFilesRestoresDeletedDLL(t *testing.T) {
 	src := fstest.MapFS{
-		"lhm/beszel_lhm.exe":              {Data: []byte("exe")},
+		"lhm/safa_lhm.exe":              {Data: []byte("exe")},
 		"lhm/LibreHardwareMonitorLib.dll": {Data: []byte("dll")},
 	}
 	dest := t.TempDir()
-	exe, dll := filepath.Join(dest, "beszel_lhm.exe"), filepath.Join(dest, "LibreHardwareMonitorLib.dll")
+	exe, dll := filepath.Join(dest, "safa_lhm.exe"), filepath.Join(dest, "LibreHardwareMonitorLib.dll")
 	require.NoError(t, copyMissingFiles(src, "lhm", dest))
 
 	// a temp cleaner deleted the DLL but not the executable, which must stay as it is

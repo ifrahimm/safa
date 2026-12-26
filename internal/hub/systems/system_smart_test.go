@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/entities/smart"
-	esystem "github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/hub/expirymap"
-	_ "github.com/henrygd/beszel/internal/migrations"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/smart"
+	esystem "github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/hub/expirymap"
+	_ "github.com/ifrahimm/safa/internal/migrations"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbtests "ganigeorgiev.com/pocketbase/pocketbase/tests"

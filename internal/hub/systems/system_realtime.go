@@ -9,11 +9,11 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/subscriptions"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 )
 
 type subscriptionInfo struct {

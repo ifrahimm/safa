@@ -8,7 +8,7 @@ import (
 )
 
 func TestUpdateDisabled(t *testing.T) {
-	updated, err := Update(Config{ArchiveExecutable: "beszel", DataDir: t.TempDir()})
+	updated, err := Update(Config{ArchiveExecutable: "safa", DataDir: t.TempDir()})
 	if updated {
 		t.Fatal("expected no update when self-update is disabled")
 	}

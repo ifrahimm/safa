@@ -120,7 +120,7 @@ func (s *ApiStats) CalculateCpuPercentLinux(prevCpuContainer uint64, prevCpuSyst
 // represents only cgroup-accounted activity, not total host CPU capacity. Using it as
 // a denominator inflates the result. Instead we use elapsed wall-clock time × online_cpus,
 // matching the approach used for Windows and recommended in:
-// https://github.com/henrygd/beszel/issues/2049
+// https://github.com/ifrahimm/safa/issues/2049
 func (s *ApiStats) CalculateCpuPercentPodman(prevCpuContainer uint64, prevRead time.Time) float64 {
 	if prevCpuContainer == 0 || s.CPUStats.OnlineCPUs == 0 {
 		return 0.0

@@ -109,7 +109,7 @@ ensure_trailing_slash() {
 # as text so host:port and unix socket paths survive.
 configured_address() {
   if is_alpine || is_openwrt; then
-    address_file=/etc/init.d/beszel-agent
+    address_file=/etc/init.d/safa-agent
   elif is_entware; then
     [ -f "$AGENT_DIR/env" ] || return 0
     (. "$AGENT_DIR/env"; printf '%s\n' "${LISTEN:-$PORT}")
@@ -117,7 +117,7 @@ configured_address() {
   elif is_freebsd; then
     address_file="$AGENT_DIR/env"
   else
-    address_file=/etc/systemd/system/beszel-agent.service
+    address_file=/etc/systemd/system/safa-agent.service
   fi
 
   [ -f "$address_file" ] || return 0
@@ -149,35 +149,35 @@ generate_freebsd_rc_service() {
   cat <<'EOF'
 #!/bin/sh
 
-# PROVIDE: beszel_agent
+# PROVIDE: safa_agent
 # REQUIRE: DAEMON NETWORKING
 # BEFORE: LOGIN
 # KEYWORD: shutdown
 
-# Add the following lines to /etc/rc.conf to configure Beszel Agent:
+# Add the following lines to /etc/rc.conf to configure Safa Agent:
 #
-# beszel_agent_enable (bool):   Set to YES to enable Beszel Agent
+# safa_agent_enable (bool):   Set to YES to enable Safa Agent
 #                               Default: YES
-# beszel_agent_env_file (str):  Beszel Agent env configuration file
-#                               Default: /usr/local/etc/beszel-agent/env
-# beszel_agent_user (str):      Beszel Agent daemon user
-#                               Default: beszel
-# beszel_agent_bin (str):       Path to the beszel-agent binary
-#                               Default: /usr/local/sbin/beszel-agent
-# beszel_agent_flags (str):     Extra flags passed to beszel-agent command invocation
+# safa_agent_env_file (str):  Safa Agent env configuration file
+#                               Default: /usr/local/etc/safa-agent/env
+# safa_agent_user (str):      Safa Agent daemon user
+#                               Default: safa
+# safa_agent_bin (str):       Path to the safa-agent binary
+#                               Default: /usr/local/sbin/safa-agent
+# safa_agent_flags (str):     Extra flags passed to safa-agent command invocation
 #                               Default:
 
 . /etc/rc.subr
 
-name="beszel_agent"
-rcvar=beszel_agent_enable
+name="safa_agent"
+rcvar=safa_agent_enable
 
 load_rc_config $name
-: ${beszel_agent_enable:="YES"}
-: ${beszel_agent_user:="beszel"}
-: ${beszel_agent_flags:=""}
-: ${beszel_agent_env_file:="/usr/local/etc/beszel-agent/env"}
-: ${beszel_agent_bin:="/usr/local/sbin/beszel-agent"}
+: ${safa_agent_enable:="YES"}
+: ${safa_agent_user:="safa"}
+: ${safa_agent_flags:=""}
+: ${safa_agent_env_file:="/usr/local/etc/safa-agent/env"}
+: ${safa_agent_bin:="/usr/local/sbin/safa-agent"}
 
 logfile="/var/log/${name}.log"
 pidfile="/var/run/${name}.pid"
@@ -188,27 +188,27 @@ start_cmd="${name}_start"
 stop_cmd="${name}_stop"
 
 extra_commands="upgrade"
-upgrade_cmd="beszel_agent_upgrade"
+upgrade_cmd="safa_agent_upgrade"
 
-beszel_agent_prestart()
+safa_agent_prestart()
 {
-    if [ ! -f "${beszel_agent_env_file}" ]; then
-        echo WARNING: missing "${beszel_agent_env_file}" env file. Start aborted.
+    if [ ! -f "${safa_agent_env_file}" ]; then
+        echo WARNING: missing "${safa_agent_env_file}" env file. Start aborted.
         exit 1
     fi
 }
 
-beszel_agent_start()
+safa_agent_start()
 {
     echo "Starting ${name}"
     /usr/sbin/daemon -fc \
             -P "${pidfile}" \
             -o "${logfile}" \
-            -u "${beszel_agent_user}" \
-            "${beszel_agent_bin}" ${beszel_agent_flags}
+            -u "${safa_agent_user}" \
+            "${safa_agent_bin}" ${safa_agent_flags}
 }
 
-beszel_agent_stop()
+safa_agent_stop()
 {
     pid="$(check_pidfile "${pidfile}" "${procname}")"
     if [ -n "${pid}" ]; then
@@ -220,13 +220,13 @@ beszel_agent_stop()
     fi
 }
 
-beszel_agent_upgrade()
+safa_agent_upgrade()
 {
     echo "Upgrading ${name}"
     if command -v sudo >/dev/null; then
-        sudo -u "${beszel_agent_user}" -- "${beszel_agent_bin}" update
+        sudo -u "${safa_agent_user}" -- "${safa_agent_bin}" update
     else
-        su -m "${beszel_agent_user}" -c "${beszel_agent_bin} update"
+        su -m "${safa_agent_user}" -c "${safa_agent_bin} update"
     fi
 }
 
@@ -243,8 +243,8 @@ generate_appliance_boot_script() {
   cat <<'EOF'
 #!/bin/sh
 
-if ! /usr/sbin/service beszel-agent status >/dev/null 2>&1; then
-    /usr/sbin/service beszel-agent onestart
+if ! /usr/sbin/service safa-agent status >/dev/null 2>&1; then
+    /usr/sbin/service safa-agent onestart
 fi
 EOF
 }
@@ -332,17 +332,17 @@ validate_openwrt_account() {
   # Duplicate numeric IDs share permissions even when the names differ.
   for account_file in /etc/passwd /etc/group; do
     if ! awk -F: '
-      $1 == "beszel" { id = $3; count++ }
+      $1 == "safa" { id = $3; count++ }
       { ids[$3]++ }
       END { if (count && (count != 1 || id == 0 || ids[id] != 1)) exit 1 }
     ' "$account_file"; then
-      fail "The beszel account has a duplicate or root ID in $account_file. Stop beszel-agent and assign beszel an unused UID/GID before reinstalling. Update ownership only in $AGENT_DIR; do not change all files owned by the shared ID."
+      fail "The safa account has a duplicate or root ID in $account_file. Stop safa-agent and assign safa an unused UID/GID before reinstalling. Update ownership only in $AGENT_DIR; do not change all files owned by the shared ID."
     fi
   done
-  if grep -q '^beszel:' /etc/passwd; then
-    account_gid=$(awk -F: '$1 == "beszel" { print $4 }' /etc/passwd)
-    group_gid=$(awk -F: '$1 == "beszel" { print $3 }' /etc/group)
-    [ "$account_gid" = "$group_gid" ] || fail "The beszel user's primary group is not the dedicated beszel group. Repair the account before reinstalling."
+  if grep -q '^safa:' /etc/passwd; then
+    account_gid=$(awk -F: '$1 == "safa" { print $4 }' /etc/passwd)
+    group_gid=$(awk -F: '$1 == "safa" { print $3 }' /etc/group)
+    [ "$account_gid" = "$group_gid" ] || fail "The safa user's primary group is not the dedicated safa group. Repair the account before reinstalling."
   fi
 }
 
@@ -355,38 +355,38 @@ configure_openwrt_account() (
   . /lib/functions.sh
   IPKG_INSTROOT=""
 
-  if ! grep -q '^beszel:' /etc/group; then
+  if ! grep -q '^safa:' /etc/group; then
     account_gid=$(openwrt_unused_id /etc/group) || fail "No unused service GID available."
-    group_add beszel "$account_gid" || fail "Could not create the beszel group."
+    group_add safa "$account_gid" || fail "Could not create the safa group."
   fi
-  account_gid=$(awk -F: '$1 == "beszel" { print $3 }' /etc/group)
-  [ -n "$account_gid" ] || fail "The beszel group was not created."
-  if ! grep -q '^beszel:' /etc/passwd; then
+  account_gid=$(awk -F: '$1 == "safa" { print $3 }' /etc/group)
+  [ -n "$account_gid" ] || fail "The safa group was not created."
+  if ! grep -q '^safa:' /etc/passwd; then
     account_uid=$(openwrt_unused_id /etc/passwd) || fail "No unused service UID available."
-    user_add beszel "$account_uid" "$account_gid" "Beszel agent" /nonexistent /bin/false || fail "Could not create the beszel user."
+    user_add safa "$account_uid" "$account_gid" "Safa agent" /nonexistent /bin/false || fail "Could not create the safa user."
   fi
-  grep -q '^beszel:' /etc/passwd || fail "The beszel account is incomplete."
+  grep -q '^safa:' /etc/passwd || fail "The safa account is incomplete."
   validate_openwrt_account
   # Previous installers omitted the shadow entry. Repair it with a locked
   # password, without rewriting an existing account or changing its IDs.
-  if ! grep -q '^beszel:' /etc/shadow; then
+  if ! grep -q '^safa:' /etc/shadow; then
     lock /var/lock/passwd || fail "Could not lock the account database."
     shadow_status=0
-    if ! grep -q '^beszel:' /etc/shadow; then
-      printf 'beszel:!:0:0:99999:7:::\n' >> /etc/shadow || shadow_status=$?
+    if ! grep -q '^safa:' /etc/shadow; then
+      printf 'safa:!:0:0:99999:7:::\n' >> /etc/shadow || shadow_status=$?
     fi
     lock -u /var/lock/passwd || fail "Could not unlock the account database."
-    [ "$shadow_status" -eq 0 ] || fail "Could not create the beszel shadow entry."
+    [ "$shadow_status" -eq 0 ] || fail "Could not create the safa shadow entry."
   fi
 
   if grep -q '^docker:' /etc/group; then
     # Match complete member names and avoid a leading comma for empty groups.
-    if ! awk -F: '$1 == "docker" { n = split($4, members, ","); for (i = 1; i <= n; i++) if (members[i] == "beszel") found = 1 } END { exit !found }' /etc/group; then
-      echo "Adding beszel to docker group"
+    if ! awk -F: '$1 == "docker" { n = split($4, members, ","); for (i = 1; i <= n; i++) if (members[i] == "safa") found = 1 } END { exit !found }' /etc/group; then
+      echo "Adding safa to docker group"
       if grep -q '^docker:[^:]*:[^:]*:$' /etc/group; then
-        sed -i '/^docker:/s/$/beszel/' /etc/group
+        sed -i '/^docker:/s/$/safa/' /etc/group
       else
-        sed -i '/^docker:/s/$/,beszel/' /etc/group
+        sed -i '/^docker:/s/$/,safa/' /etc/group
       fi
     fi
   fi
@@ -394,11 +394,11 @@ configure_openwrt_account() (
 
 remove_openwrt_account() {
   if command -v userdel >/dev/null 2>&1; then
-    userdel beszel || fail "Could not remove the beszel user."
+    userdel safa || fail "Could not remove the safa user."
   elif command -v deluser >/dev/null 2>&1; then
-    deluser beszel || fail "Could not remove the beszel user."
+    deluser safa || fail "Could not remove the safa user."
   else
-    warn "Neither userdel nor deluser is available; the beszel account has been retained."
+    warn "Neither userdel nor deluser is available; the safa account has been retained."
   fi
 }
 
@@ -422,30 +422,30 @@ validate_platform() {
     FreeBSD)
       command -v service >/dev/null && command -v sysrc >/dev/null || fail "FreeBSD service and sysrc commands are required."
       ;;
-    Darwin) fail "For macOS, use the Homebrew installer: https://github.com/henrygd/beszel/blob/main/supplemental/scripts/install-agent-brew.sh" ;;
+    Darwin) fail "For macOS, use the Homebrew installer: https://github.com/ifrahimm/safa/blob/main/supplemental/scripts/install-agent-brew.sh" ;;
     *) fail "Unsupported operating system: $(uname -s)" ;;
   esac
 }
 
 agent_service() {
   if is_alpine; then
-    rc-service beszel-agent "$1"
+    rc-service safa-agent "$1"
   elif is_openwrt; then
-    /etc/init.d/beszel-agent "$1"
+    /etc/init.d/safa-agent "$1"
   elif is_entware; then
     if [ "$1" = stop ]; then
-      if /opt/etc/init.d/S99beszel-agent check >/dev/null 2>&1; then
-        /opt/etc/init.d/S99beszel-agent stop
+      if /opt/etc/init.d/S99safa-agent check >/dev/null 2>&1; then
+        /opt/etc/init.d/S99safa-agent stop
       else
         return 0
       fi
     else
-      /opt/etc/init.d/S99beszel-agent "$1"
+      /opt/etc/init.d/S99safa-agent "$1"
     fi
   elif is_freebsd; then
-    service beszel-agent "$1"
+    service safa-agent "$1"
   else
-    systemctl "$1" beszel-agent.service
+    systemctl "$1" safa-agent.service
   fi
 }
 
@@ -453,11 +453,11 @@ agent_service() {
 # alone is not reusable configuration (FreeBSD stores its environment separately).
 agent_configuration_exists() {
   if is_alpine || is_openwrt; then
-    [ -f /etc/init.d/beszel-agent ]
+    [ -f /etc/init.d/safa-agent ]
   elif is_entware || is_freebsd; then
     [ -f "$AGENT_DIR/env" ]
   else
-    [ -f /etc/systemd/system/beszel-agent.service ]
+    [ -f /etc/systemd/system/safa-agent.service ]
   fi
 }
 
@@ -465,13 +465,13 @@ agent_configuration_exists() {
 # that the service manager knows about the agent yet.
 agent_service_registered() {
   if is_alpine || is_openwrt; then
-    [ -f /etc/init.d/beszel-agent ]
+    [ -f /etc/init.d/safa-agent ]
   elif is_entware; then
-    [ -f /opt/etc/init.d/S99beszel-agent ]
+    [ -f /opt/etc/init.d/S99safa-agent ]
   elif is_freebsd; then
-    [ -f /usr/local/etc/rc.d/beszel-agent ]
+    [ -f /usr/local/etc/rc.d/safa-agent ]
   else
-    service_load_state=$(systemctl show --property=LoadState --value beszel-agent.service) || return 2
+    service_load_state=$(systemctl show --property=LoadState --value safa-agent.service) || return 2
     case "$service_load_state" in
       not-found) return 1 ;;
       "") return 2 ;;
@@ -527,7 +527,7 @@ read_root_crontab() {
 }
 
 prompt_auto_update() {
-  printf "\nEnable automatic daily updates for beszel-agent? (y/n): "
+  printf "\nEnable automatic daily updates for safa-agent? (y/n): "
   if ! read -r AUTO_UPDATE; then
     AUTO_UPDATE=n
     echo "Skipping automatic updates (no input)."
@@ -554,7 +554,7 @@ VERSION="latest"
 # Check for help flag
 case "${1-}" in
 -h | --help)
-  printf "Beszel Agent installation script\n\n"
+  printf "Safa Agent installation script\n\n"
   printf "Usage: ./install-agent.sh [options]\n\n"
   printf "Options: \n"
   printf "  -k                    : SSH key (required, or interactive if not provided)\n"
@@ -562,11 +562,11 @@ case "${1-}" in
   printf "  -t                    : Token (optional for backwards compatibility)\n"
   printf "  -url                  : Hub URL (optional for backwards compatibility)\n"
   printf "  -v, --version         : Version to install (default: latest)\n"
-  printf "  -u                    : Uninstall Beszel Agent\n"
+  printf "  -u                    : Uninstall Safa Agent\n"
   printf "  --auto-update [VALUE] : Control automatic daily updates\n"
   printf "                          VALUE can be true (enable) or false (disable). If not specified, will prompt.\n"
-  printf "  --mirror [URL]        : Use GitHub proxy to resolve network timeout issues in mainland China\n"
-  printf "                          URL: optional custom proxy URL (default: https://gh.beszel.dev)\n"
+  printf "  --mirror [URL]        : Use a GitHub proxy prefix for downloads\n"
+  printf "                          URL: optional proxy prefix (omit to download from GitHub directly)\n"
   printf "  -h, --help            : Display this help message\n"
   exit 0
   ;;
@@ -644,9 +644,6 @@ while [ $# -gt 0 ]; do
       if [ -n "$CUSTOM_PROXY" ]; then
         GITHUB_PROXY_URL="$CUSTOM_PROXY"
         GITHUB_URL="$(ensure_trailing_slash "$CUSTOM_PROXY")https://github.com"
-      else
-        GITHUB_PROXY_URL="https://gh.beszel.dev"
-        GITHUB_URL="$GITHUB_PROXY_URL"
       fi
     elif [ "${2-}" != "" ] && ! echo "$2" | grep -q '^-'; then
       # use custom proxy URL provided as next argument
@@ -654,9 +651,9 @@ while [ $# -gt 0 ]; do
       GITHUB_URL="$(ensure_trailing_slash "$2")https://github.com"
       shift
     else
-      # No value specified, use default
-      GITHUB_PROXY_URL="https://gh.beszel.dev"
-      GITHUB_URL="$GITHUB_PROXY_URL"
+      # No proxy URL specified; keep downloading from GitHub directly.
+      GITHUB_PROXY_URL=""
+      GITHUB_URL="https://github.com"
     fi
     ;;
   --auto-update*)
@@ -690,13 +687,13 @@ done
 
 # Set paths based on operating system
 if is_freebsd; then
-  AGENT_DIR="/usr/local/etc/beszel-agent"
+  AGENT_DIR="/usr/local/etc/safa-agent"
   BIN_DIR="/usr/local/sbin"
-  BIN_PATH="/usr/local/sbin/beszel-agent"
+  BIN_PATH="/usr/local/sbin/safa-agent"
 else
-  AGENT_DIR="/opt/beszel-agent"
-  BIN_DIR="/opt/beszel-agent"
-  BIN_PATH="/opt/beszel-agent/beszel-agent"
+  AGENT_DIR="/opt/safa-agent"
+  BIN_DIR="/opt/safa-agent"
+  BIN_PATH="/opt/safa-agent/safa-agent"
 fi
 
 INSTALL_STEP="uninstalling the agent"
@@ -707,71 +704,71 @@ if [ "$UNINSTALL" = true ]; then
 
   if is_alpine; then
     echo "Stopping and disabling the agent service..."
-    rc-service beszel-agent stop || warn "Cleanup command failed: rc-service beszel-agent stop"
-    rc-update del beszel-agent default || warn "Cleanup command failed: rc-update del beszel-agent default"
+    rc-service safa-agent stop || warn "Cleanup command failed: rc-service safa-agent stop"
+    rc-update del safa-agent default || warn "Cleanup command failed: rc-update del safa-agent default"
 
     echo "Removing the OpenRC service files..."
-    rm -f /etc/init.d/beszel-agent
+    rm -f /etc/init.d/safa-agent
 
     # Remove the daily update cron job if it exists
     echo "Removing the daily update cron job..."
-    if crontab -u root -l 2>/dev/null | grep -q "beszel-agent.*update"; then
-      crontab -u root -l 2>/dev/null | grep -v "beszel-agent.*update" | crontab -u root -
+    if crontab -u root -l 2>/dev/null | grep -q "safa-agent.*update"; then
+      crontab -u root -l 2>/dev/null | grep -v "safa-agent.*update" | crontab -u root -
     fi
 
     # Remove log files
     echo "Removing log files..."
-    rm -f /var/log/beszel-agent.log /var/log/beszel-agent.err
+    rm -f /var/log/safa-agent.log /var/log/safa-agent.err
   elif is_openwrt; then
     echo "Stopping and disabling the agent service..."
-    /etc/init.d/beszel-agent stop || warn "Cleanup command failed: /etc/init.d/beszel-agent stop"
-    /etc/init.d/beszel-agent disable || warn "Cleanup command failed: /etc/init.d/beszel-agent disable"
+    /etc/init.d/safa-agent stop || warn "Cleanup command failed: /etc/init.d/safa-agent stop"
+    /etc/init.d/safa-agent disable || warn "Cleanup command failed: /etc/init.d/safa-agent disable"
 
     echo "Removing the OpenWRT service files..."
-    rm -f /etc/init.d/beszel-agent
+    rm -f /etc/init.d/safa-agent
 
     # Remove the update service if it exists
     echo "Removing the daily update service..."
-    # Remove legacy beszel account based crontab file
-    rm -f /etc/crontabs/beszel
+    # Remove legacy safa account based crontab file
+    rm -f /etc/crontabs/safa
     # Install root crontab job
-    if crontab -u root -l 2>/dev/null | grep -q "beszel-agent.*update"; then
-      crontab -u root -l 2>/dev/null | grep -v "beszel-agent.*update" | crontab -u root -
+    if crontab -u root -l 2>/dev/null | grep -q "safa-agent.*update"; then
+      crontab -u root -l 2>/dev/null | grep -v "safa-agent.*update" | crontab -u root -
     fi
 
   elif is_entware; then
     echo "Stopping the Entware agent service..."
-    if [ -f /opt/etc/init.d/S99beszel-agent ]; then
-      if /opt/etc/init.d/S99beszel-agent check >/dev/null 2>&1; then
-        /opt/etc/init.d/S99beszel-agent stop || fail "Could not stop the Entware agent service."
+    if [ -f /opt/etc/init.d/S99safa-agent ]; then
+      if /opt/etc/init.d/S99safa-agent check >/dev/null 2>&1; then
+        /opt/etc/init.d/S99safa-agent stop || fail "Could not stop the Entware agent service."
       fi
-      rm -f /opt/etc/init.d/S99beszel-agent
+      rm -f /opt/etc/init.d/S99safa-agent
     fi
-    rm -f /opt/etc/cron.daily/beszel-agent-update
-    if grep -qsF "exec \"$BIN_PATH\"" /opt/bin/beszel-agent; then
-      rm -f /opt/bin/beszel-agent
+    rm -f /opt/etc/cron.daily/safa-agent-update
+    if grep -qsF "exec \"$BIN_PATH\"" /opt/bin/safa-agent; then
+      rm -f /opt/bin/safa-agent
     fi
 
   elif is_freebsd; then
     echo "Stopping and disabling the agent service..."
-    service beszel-agent stop || warn "Cleanup command failed: service beszel-agent stop"
-    sysrc beszel_agent_enable="NO"
+    service safa-agent stop || warn "Cleanup command failed: service safa-agent stop"
+    sysrc safa_agent_enable="NO"
 
     echo "Removing the FreeBSD service files..."
-    rm -f /usr/local/etc/rc.d/beszel-agent
-    rm -f /usr/local/etc/rc.d/beszel-agent-start.sh
+    rm -f /usr/local/etc/rc.d/safa-agent
+    rm -f /usr/local/etc/rc.d/safa-agent-start.sh
 
     # Remove the OPNsense boot hook if it exists
-    rm -f /usr/local/etc/rc.syshook.d/start/99-beszel-agent
+    rm -f /usr/local/etc/rc.syshook.d/start/99-safa-agent
 
     # Remove the daily update cron job if it exists
     echo "Removing the daily update cron job..."
-    rm -f /etc/cron.d/beszel-agent
+    rm -f /etc/cron.d/safa-agent
 
     # Remove log files. The rc script derives its logfile from $name
-    # (beszel_agent), not from the script filename (beszel-agent).
+    # (safa_agent), not from the script filename (safa-agent).
     echo "Removing log files..."
-    rm -f /var/log/beszel_agent.log
+    rm -f /var/log/safa_agent.log
 
     # Remove env file and directories
     echo "Removing environment configuration file..."
@@ -781,45 +778,45 @@ if [ "$UNINSTALL" = true ]; then
 
   else
     echo "Stopping and disabling the agent service..."
-    systemctl stop beszel-agent.service || warn "Cleanup command failed: systemctl stop beszel-agent.service"
-    systemctl disable beszel-agent.service >/dev/null 2>&1 || warn "Cleanup command failed: systemctl disable beszel-agent.service"
+    systemctl stop safa-agent.service || warn "Cleanup command failed: systemctl stop safa-agent.service"
+    systemctl disable safa-agent.service >/dev/null 2>&1 || warn "Cleanup command failed: systemctl disable safa-agent.service"
 
     echo "Removing the systemd service file..."
-    rm -f /etc/systemd/system/beszel-agent.service
+    rm -f /etc/systemd/system/safa-agent.service
 
     # Remove the update timer and service if they exist
     echo "Removing the daily update service and timer..."
-    systemctl stop beszel-agent-update.timer 2>/dev/null || warn "Cleanup command failed: systemctl stop beszel-agent-update.timer"
-    systemctl disable beszel-agent-update.timer >/dev/null 2>&1 || warn "Cleanup command failed: systemctl disable beszel-agent-update.timer"
-    rm -f /etc/systemd/system/beszel-agent-update.service
-    rm -f /etc/systemd/system/beszel-agent-update.timer
+    systemctl stop safa-agent-update.timer 2>/dev/null || warn "Cleanup command failed: systemctl stop safa-agent-update.timer"
+    systemctl disable safa-agent-update.timer >/dev/null 2>&1 || warn "Cleanup command failed: systemctl disable safa-agent-update.timer"
+    rm -f /etc/systemd/system/safa-agent-update.service
+    rm -f /etc/systemd/system/safa-agent-update.timer
 
     systemctl daemon-reload
   fi
 
-  echo "Removing the Beszel Agent directory..."
+  echo "Removing the Safa Agent directory..."
   rm -rf "$AGENT_DIR"
 
-  echo "Removing the Beszel Agent data directory..."
-  rm -rf /var/lib/beszel-agent
+  echo "Removing the Safa Agent data directory..."
+  rm -rf /var/lib/safa-agent
 
   if ! is_entware; then
     echo "Removing the dedicated user for the agent service..."
-    killall beszel-agent 2>/dev/null || true # Usually already stopped by the service manager.
-    if id -u beszel >/dev/null 2>&1; then
+    killall safa-agent 2>/dev/null || true # Usually already stopped by the service manager.
+    if id -u safa >/dev/null 2>&1; then
       if is_openwrt; then
         remove_openwrt_account
       elif is_alpine; then
-        deluser beszel || fail "Could not remove the beszel user."
+        deluser safa || fail "Could not remove the safa user."
       elif is_freebsd; then
-        pw user del beszel || fail "Could not remove the beszel user."
+        pw user del safa || fail "Could not remove the safa user."
       else
-        userdel beszel || fail "Could not remove the beszel user."
+        userdel safa || fail "Could not remove the safa user."
       fi
     fi
   fi
 
-  echo "Beszel Agent has been uninstalled successfully!"
+  echo "Safa Agent has been uninstalled successfully!"
   exit 0
 fi
 
@@ -901,19 +898,19 @@ fi
 
 INSTALL_STEP="configuring the service user"
 # Create a dedicated user for the service if it doesn't exist
-AGENT_USER="beszel"
-echo "Configuring the dedicated user for the Beszel Agent service..."
+AGENT_USER="safa"
+echo "Configuring the dedicated user for the Safa Agent service..."
 if is_entware; then
   AGENT_USER="root"
 elif is_alpine; then
-  if ! id -u beszel >/dev/null 2>&1; then
-    addgroup beszel
-    adduser -S -D -H -s /sbin/nologin -G beszel beszel
+  if ! id -u safa >/dev/null 2>&1; then
+    addgroup safa
+    adduser -S -D -H -s /sbin/nologin -G safa safa
   fi
   # Add the user to the docker group to allow access to the Docker socket if group docker exists
   if getent group docker >/dev/null 2>&1; then
-    echo "Adding beszel to docker group"
-    addgroup beszel docker
+    echo "Adding safa to docker group"
+    addgroup safa docker
   fi
   
 elif is_openwrt; then
@@ -924,42 +921,42 @@ elif is_freebsd; then
     echo "Firewall appliance detected: skipping user creation (using daemon user instead)"
     AGENT_USER="daemon"
   else
-    if ! id -u beszel >/dev/null 2>&1; then
-      pw user add beszel -d /nonexistent -s /usr/sbin/nologin -c "beszel user"
+    if ! id -u safa >/dev/null 2>&1; then
+      pw user add safa -d /nonexistent -s /usr/sbin/nologin -c "safa user"
     fi
     # Add the user to the wheel group to allow self-updates
     if pw group show wheel >/dev/null 2>&1; then
-      echo "Adding beszel to wheel group for self-updates"
-      pw group mod wheel -m beszel
+      echo "Adding safa to wheel group for self-updates"
+      pw group mod wheel -m safa
     fi
     # Add the user to the operator group for device access (SMART, /dev/xpt0, /dev/nvme*)
     if pw group show operator >/dev/null 2>&1; then
-      echo "Adding beszel to operator group for device access"
-      pw group mod operator -m beszel
+      echo "Adding safa to operator group for device access"
+      pw group mod operator -m safa
     fi
   fi
 
 else
-  if ! id -u beszel >/dev/null 2>&1; then
-    useradd --system --home-dir /nonexistent --shell /bin/false beszel
+  if ! id -u safa >/dev/null 2>&1; then
+    useradd --system --home-dir /nonexistent --shell /bin/false safa
   fi
   # Add the user to the docker group to allow access to the Docker socket if group docker exists
   if getent group docker >/dev/null 2>&1; then
-    echo "Adding beszel to docker group"
-    usermod -aG docker beszel
+    echo "Adding safa to docker group"
+    usermod -aG docker safa
   fi
   # Add the user to the disk group to allow access to disk devices if group disk exists
   if getent group disk >/dev/null 2>&1; then
-    echo "Adding beszel to disk group"
-    usermod -aG disk beszel
+    echo "Adding safa to disk group"
+    usermod -aG disk safa
   fi
 fi
 
 INSTALL_STEP="creating installation directories"
-# Create the directory for the Beszel Agent
+# Create the directory for the Safa Agent
 
 if [ ! -d "$AGENT_DIR" ]; then
-  echo "Creating the directory for the Beszel Agent..."
+  echo "Creating the directory for the Safa Agent..."
   mkdir -p "$AGENT_DIR"
   chown "${AGENT_USER}:${AGENT_USER}" "$AGENT_DIR"
   chmod 755 "$AGENT_DIR"
@@ -970,24 +967,20 @@ if [ ! -d "$BIN_DIR" ]; then
 fi
 
 INSTALL_STEP="downloading and verifying the agent"
-# Download and install the Beszel Agent
+# Download and install the Safa Agent
 
 OS=$(uname -s | sed -e 'y/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/')
 ARCH=$(detect_architecture)
-FILE_NAME="beszel-agent_${OS}_${ARCH}.tar.gz"
+FILE_NAME="safa-agent_${OS}_${ARCH}.tar.gz"
 if [ "$OS" = "linux" ] && [ "$ARCH" = "amd64" ] && is_glibc; then
-  FILE_NAME="beszel-agent_${OS}_${ARCH}_glibc.tar.gz"
+  FILE_NAME="safa-agent_${OS}_${ARCH}_glibc.tar.gz"
 fi
 
 # Determine version to install
 if [ "$VERSION" = "latest" ]; then
-  INSTALL_VERSION=$(curl -fsS --connect-timeout 10 --max-time 30 "https://get.beszel.dev/latest-version") || INSTALL_VERSION=""
-  if [ -z "$INSTALL_VERSION" ]; then
-    # Fallback to GitHub API
-    API_RELEASE_URL="https://api.github.com/repos/henrygd/beszel/releases/latest"
-    RELEASE_JSON=$(curl -fsS --connect-timeout 10 --max-time 30 "$API_RELEASE_URL") || fail "Could not fetch the latest release from GitHub."
-    INSTALL_VERSION=$(printf '%s\n' "$RELEASE_JSON" | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | tr -d 'v')
-  fi
+  API_RELEASE_URL="https://api.github.com/repos/ifrahimm/safa/releases/latest"
+  RELEASE_JSON=$(curl -fsSL --connect-timeout 10 --max-time 30 -H "Accept: application/vnd.github+json" "$API_RELEASE_URL") || fail "Could not fetch the latest release from GitHub."
+  INSTALL_VERSION=$(printf '%s\n' "$RELEASE_JSON" | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | tr -d 'v')
   if [ -z "$INSTALL_VERSION" ]; then
     echo "Failed to get latest version"
     exit 1
@@ -998,17 +991,17 @@ else
   INSTALL_VERSION=$(echo "$INSTALL_VERSION" | sed 's/^v//')
 fi
 
-echo "Downloading beszel-agent v${INSTALL_VERSION}..."
+echo "Downloading safa-agent v${INSTALL_VERSION}..."
 
 # Download checksums file
 TEMP_DIR=$(mktemp -d)
 cd "$TEMP_DIR" || exit 1
-curl -fsSL --connect-timeout 10 --max-time 60 "$GITHUB_URL/henrygd/beszel/releases/download/v${INSTALL_VERSION}/beszel_${INSTALL_VERSION}_checksums.txt" -o checksums.txt || fail "Could not download checksums. Try --mirror if GitHub is unreachable."
+curl -fsSL --connect-timeout 10 --max-time 60 "$GITHUB_URL/ifrahimm/safa/releases/download/v${INSTALL_VERSION}/safa_${INSTALL_VERSION}_checksums.txt" -o checksums.txt || fail "Could not download checksums. Try --mirror if GitHub is unreachable."
 CHECKSUM=$(awk -v name="$FILE_NAME" '$2 == name { print $1 }' checksums.txt)
 if [ -z "$CHECKSUM" ] || ! echo "$CHECKSUM" | grep -qE "^[a-fA-F0-9]{64}$"; then
   # A checksums file that lists other agent builds means the download worked
-  if [ -z "$CHECKSUM" ] && grep -qE "^[a-fA-F0-9]{64}  beszel-agent_" checksums.txt; then
-    echo "No beszel-agent binary is published for ${OS}/${ARCH} (uname -m: $(uname -m)) in v${INSTALL_VERSION}."
+  if [ -z "$CHECKSUM" ] && grep -qE "^[a-fA-F0-9]{64}  safa-agent_" checksums.txt; then
+    echo "No safa-agent binary is published for ${OS}/${ARCH} (uname -m: $(uname -m)) in v${INSTALL_VERSION}."
     echo "This architecture is not supported."
   else
     echo "Failed to get checksum or invalid checksum format"
@@ -1018,8 +1011,8 @@ if [ -z "$CHECKSUM" ] || ! echo "$CHECKSUM" | grep -qE "^[a-fA-F0-9]{64}$"; then
   exit 1
 fi
 
-if ! curl -fL# --retry 3 --retry-delay 2 --connect-timeout 10 "$GITHUB_URL/henrygd/beszel/releases/download/v${INSTALL_VERSION}/$FILE_NAME" -o "$FILE_NAME"; then
-  echo "Failed to download the agent from $GITHUB_URL/henrygd/beszel/releases/download/v${INSTALL_VERSION}/$FILE_NAME"
+if ! curl -fL# --retry 3 --retry-delay 2 --connect-timeout 10 "$GITHUB_URL/ifrahimm/safa/releases/download/v${INSTALL_VERSION}/$FILE_NAME" -o "$FILE_NAME"; then
+  echo "Failed to download the agent from $GITHUB_URL/ifrahimm/safa/releases/download/v${INSTALL_VERSION}/$FILE_NAME"
   echo "Try again with --mirror (or --mirror <url>) if GitHub is not reachable."
   rm -rf "$TEMP_DIR"
   exit 1
@@ -1038,13 +1031,13 @@ if [ "$ACTUAL_CHECKSUM" != "$CHECKSUM" ]; then
   fail "Checksum verification failed: $ACTUAL_CHECKSUM != $CHECKSUM"
 fi
 
-if ! tar -xzf "$FILE_NAME" beszel-agent; then
+if ! tar -xzf "$FILE_NAME" safa-agent; then
   echo "Failed to extract the agent"
   rm -rf "$TEMP_DIR"
   exit 1
 fi
 
-if [ ! -s "$TEMP_DIR/beszel-agent" ]; then
+if [ ! -s "$TEMP_DIR/safa-agent" ]; then
   echo "Downloaded binary is missing or empty."
   rm -rf "$TEMP_DIR"
   exit 1
@@ -1053,7 +1046,7 @@ fi
 INSTALL_STEP="replacing the agent binary"
 # Stage on the destination filesystem so replacement and rollback use atomic renames.
 STAGED_BINARY=$(mktemp "$BIN_PATH.XXXXXX") || fail "Could not create a staged binary."
-cp beszel-agent "$STAGED_BINARY" || fail "Could not stage the agent binary."
+cp safa-agent "$STAGED_BINARY" || fail "Could not stage the agent binary."
 chown "${AGENT_USER}:${AGENT_USER}" "$STAGED_BINARY" || fail "Could not set binary ownership."
 chmod 755 "$STAGED_BINARY" || fail "Could not set binary permissions."
 
@@ -1106,22 +1099,22 @@ detect_nvidia_devices() {
 INSTALL_STEP="configuring and starting the service"
 # Modify service installation part, add Alpine check before systemd service creation
 if is_alpine; then
-  if [ ! -f /etc/init.d/beszel-agent ]; then
+  if [ ! -f /etc/init.d/safa-agent ]; then
     echo "Creating OpenRC service for Alpine Linux..."
-    cat >/etc/init.d/beszel-agent <<EOF
+    cat >/etc/init.d/safa-agent <<EOF
 #!/sbin/openrc-run
 
-name="beszel-agent"
-description="Beszel Agent Service"
+name="safa-agent"
+description="Safa Agent Service"
 command="$BIN_PATH"
-command_user="beszel"
+command_user="safa"
 command_background="yes"
 pidfile="/run/\${RC_SVCNAME}.pid"
-output_log="/var/log/beszel-agent.log"
-error_log="/var/log/beszel-agent.err"
+output_log="/var/log/safa-agent.log"
+error_log="/var/log/safa-agent.err"
 
 start_pre() {
-    checkpath -f -m 0644 -o beszel:beszel "\$output_log" "\$error_log"
+    checkpath -f -m 0644 -o safa:safa "\$output_log" "\$error_log"
 }
 
 export PORT="$PORT"
@@ -1134,32 +1127,32 @@ depend() {
     after firewall
 }
 EOF
-    chmod +x /etc/init.d/beszel-agent
-    rc-update add beszel-agent default
+    chmod +x /etc/init.d/safa-agent
+    rc-update add safa-agent default
   else
     echo "Alpine OpenRC service file already exists. Updating environment variables..."
     SED_PORT=$(escape_sed_replacement "$PORT")
     SED_KEY=$(escape_sed_replacement "$KEY")
     SED_TOKEN=$(escape_sed_replacement "$TOKEN")
     SED_HUB_URL=$(escape_sed_replacement "$HUB_URL")
-    [ "$PORT_PROVIDED" = "true" ] && sed -i "s|^export PORT=.*|export PORT=\"$SED_PORT\"|" /etc/init.d/beszel-agent
-    [ "$KEY_PROVIDED" = "true" ] && sed -i "s|^export KEY=.*|export KEY=\"$SED_KEY\"|" /etc/init.d/beszel-agent
-    [ "$TOKEN_PROVIDED" = "true" ] && sed -i "s|^export TOKEN=.*|export TOKEN=\"$SED_TOKEN\"|" /etc/init.d/beszel-agent
-    [ "$HUB_URL_PROVIDED" = "true" ] && sed -i "s|^export HUB_URL=.*|export HUB_URL=\"$SED_HUB_URL\"|" /etc/init.d/beszel-agent
+    [ "$PORT_PROVIDED" = "true" ] && sed -i "s|^export PORT=.*|export PORT=\"$SED_PORT\"|" /etc/init.d/safa-agent
+    [ "$KEY_PROVIDED" = "true" ] && sed -i "s|^export KEY=.*|export KEY=\"$SED_KEY\"|" /etc/init.d/safa-agent
+    [ "$TOKEN_PROVIDED" = "true" ] && sed -i "s|^export TOKEN=.*|export TOKEN=\"$SED_TOKEN\"|" /etc/init.d/safa-agent
+    [ "$HUB_URL_PROVIDED" = "true" ] && sed -i "s|^export HUB_URL=.*|export HUB_URL=\"$SED_HUB_URL\"|" /etc/init.d/safa-agent
   fi
 
   # Create log files with proper permissions
-  touch /var/log/beszel-agent.log /var/log/beszel-agent.err
-  chown "${AGENT_USER}:${AGENT_USER}" /var/log/beszel-agent.log /var/log/beszel-agent.err
+  touch /var/log/safa-agent.log /var/log/safa-agent.err
+  chown "${AGENT_USER}:${AGENT_USER}" /var/log/safa-agent.log /var/log/safa-agent.err
 
   # Start the service
-  rc-service beszel-agent restart || fail "Could not start the agent; check service logs."
+  rc-service safa-agent restart || fail "Could not start the agent; check service logs."
 
   # Check if service started successfully
   sleep 2
-  if ! rc-service beszel-agent status | grep -q "started"; then
-    echo "Error: The Beszel Agent service failed to start. Checking logs..."
-    tail -n 20 /var/log/beszel-agent.err
+  if ! rc-service safa-agent status | grep -q "started"; then
+    echo "Error: The Safa Agent service failed to start. Checking logs..."
+    tail -n 20 /var/log/safa-agent.err
     exit 1
   fi
 
@@ -1173,10 +1166,10 @@ EOF
   fi
   case "$AUTO_UPDATE" in
   [Yy]*)
-    echo "Setting up daily automatic updates for beszel-agent..."
+    echo "Setting up daily automatic updates for safa-agent..."
 
-    # Create cron job to run beszel-agent update command daily at midnight
-    if ! crontab -u root -l 2>/dev/null | grep -q "beszel-agent.*update"; then
+    # Create cron job to run safa-agent update command daily at midnight
+    if ! crontab -u root -l 2>/dev/null | grep -q "safa-agent.*update"; then
       (read_root_crontab; echo "12 0 * * * $BIN_PATH update >/dev/null 2>&1") | crontab -u root -
     fi
 
@@ -1185,16 +1178,16 @@ EOF
   esac
 
   # Check service status
-  if ! rc-service beszel-agent status >/dev/null 2>&1; then
-    echo "Error: The Beszel Agent service is not running."
-    rc-service beszel-agent status
+  if ! rc-service safa-agent status >/dev/null 2>&1; then
+    echo "Error: The Safa Agent service is not running."
+    rc-service safa-agent status
     exit 1
   fi
 
 elif is_openwrt; then
-  if [ ! -f /etc/init.d/beszel-agent ]; then
+  if [ ! -f /etc/init.d/safa-agent ]; then
     echo "Creating procd init script service for OpenWRT..."
-    cat >/etc/init.d/beszel-agent <<EOF
+    cat >/etc/init.d/safa-agent <<EOF
 #!/bin/sh /etc/rc.common
 
 USE_PROCD=1
@@ -1203,8 +1196,8 @@ START=99
 start_service() {
     procd_open_instance
     procd_set_param command $BIN_PATH
-    procd_set_param user beszel
-    procd_set_param pidfile /var/run/beszel-agent.pid
+    procd_set_param user safa
+    procd_set_param pidfile /var/run/safa-agent.pid
     procd_set_param env PORT="$PORT" KEY="$KEY" TOKEN="$TOKEN" HUB_URL="$HUB_URL"
     procd_set_param respawn
     procd_set_param stdout 1
@@ -1214,8 +1207,8 @@ start_service() {
 
 # Extra command to trigger agent update
 EXTRA_COMMANDS="update restart"
-EXTRA_HELP="        update          Update the Beszel agent
-        restart         Restart the Beszel agent"
+EXTRA_HELP="        update          Update the Safa agent
+        restart         Restart the Safa agent"
 
 update() {
     $BIN_PATH update
@@ -1223,15 +1216,15 @@ update() {
 
 EOF
     # Enable the service
-    chmod +x /etc/init.d/beszel-agent
-    /etc/init.d/beszel-agent enable
+    chmod +x /etc/init.d/safa-agent
+    /etc/init.d/safa-agent enable
   else
     echo "OpenWRT init script already exists. Updating environment variables..."
     # The env vars live on a single procd_set_param line, so merge any values
     # that weren't explicitly provided in from the existing line before rewriting it.
-    CUR_ENV_LINE=$(sed -n '/^[[:space:]]*procd_set_param env PORT=/{p;q;}' /etc/init.d/beszel-agent)
+    CUR_ENV_LINE=$(sed -n '/^[[:space:]]*procd_set_param env PORT=/{p;q;}' /etc/init.d/safa-agent)
     if [ -z "$CUR_ENV_LINE" ] || ! printf '%s\n' "$CUR_ENV_LINE" | grep -q 'PORT="[^"]*" KEY="[^"]*" TOKEN="[^"]*" HUB_URL="[^"]*"'; then
-      echo "Error: Could not parse the existing environment configuration in /etc/init.d/beszel-agent."
+      echo "Error: Could not parse the existing environment configuration in /etc/init.d/safa-agent."
       echo "Expected a procd_set_param env line containing PORT, KEY, TOKEN, and HUB_URL."
       exit 1
     fi
@@ -1243,11 +1236,11 @@ EOF
     SED_KEY=$(escape_sed_replacement "$KEY")
     SED_TOKEN=$(escape_sed_replacement "$TOKEN")
     SED_HUB_URL=$(escape_sed_replacement "$HUB_URL")
-    sed -i "s|procd_set_param env PORT=.*|procd_set_param env PORT=\"$SED_PORT\" KEY=\"$SED_KEY\" TOKEN=\"$SED_TOKEN\" HUB_URL=\"$SED_HUB_URL\"|" /etc/init.d/beszel-agent
+    sed -i "s|procd_set_param env PORT=.*|procd_set_param env PORT=\"$SED_PORT\" KEY=\"$SED_KEY\" TOKEN=\"$SED_TOKEN\" HUB_URL=\"$SED_HUB_URL\"|" /etc/init.d/safa-agent
   fi
 
   # Start the service
-  /etc/init.d/beszel-agent restart || fail "Could not start the agent; check service logs."
+  /etc/init.d/safa-agent restart || fail "Could not start the agent; check service logs."
 
   # Auto-update service for OpenWRT using a crontab job
   if [ "$AUTO_UPDATE_FLAG" = "true" ]; then
@@ -1261,10 +1254,10 @@ EOF
   fi
   case "$AUTO_UPDATE" in
   [Yy]*)
-    echo "Setting up daily automatic updates for beszel-agent..."
+    echo "Setting up daily automatic updates for safa-agent..."
 
-    if ! crontab -u root -l 2>/dev/null | grep -q "beszel-agent.*update"; then
-      (read_root_crontab; echo "12 0 * * * /etc/init.d/beszel-agent update") | crontab -u root -
+    if ! crontab -u root -l 2>/dev/null | grep -q "safa-agent.*update"; then
+      (read_root_crontab; echo "12 0 * * * /etc/init.d/safa-agent update") | crontab -u root -
     fi
 
     /etc/init.d/cron restart
@@ -1274,9 +1267,9 @@ EOF
   esac
 
   # Check service status
-  if ! /etc/init.d/beszel-agent running >/dev/null 2>&1; then
-    echo "Error: The Beszel Agent service is not running."
-    /etc/init.d/beszel-agent status
+  if ! /etc/init.d/safa-agent running >/dev/null 2>&1; then
+    echo "Error: The Safa Agent service is not running."
+    /etc/init.d/safa-agent status
     exit 1
   fi
 
@@ -1308,12 +1301,12 @@ elif is_entware; then
   mkdir -p "$AGENT_DIR/data"
   chmod 700 "$AGENT_DIR/data"
 
-  cat > /opt/etc/init.d/S99beszel-agent <<EOF
+  cat > /opt/etc/init.d/S99safa-agent <<EOF
 #!/bin/sh
 
 ENABLED=yes
-DESC="Beszel agent"
-PROCS=beszel-agent
+DESC="Safa agent"
+PROCS=safa-agent
 ARGS=""
 PREARGS=""
 DATA_DIR="$AGENT_DIR/data"
@@ -1331,7 +1324,7 @@ fi
 
 . /opt/etc/init.d/rc.func
 EOF
-  chmod 755 /opt/etc/init.d/S99beszel-agent
+  chmod 755 /opt/etc/init.d/S99safa-agent
   agent_service restart || fail "Could not start the Entware agent."
   sleep 2
   agent_service check || fail "The Entware agent did not stay running."
@@ -1340,8 +1333,8 @@ EOF
   # CA bundle. The service's other settings aren't exported, so running this
   # without a command doesn't start a second agent.
   # Remove the old file first: writing to a symlink would overwrite the binary.
-  rm -f /opt/bin/beszel-agent
-  cat > /opt/bin/beszel-agent <<EOF || fail "Could not create the Entware command."
+  rm -f /opt/bin/safa-agent
+  cat > /opt/bin/safa-agent <<EOF || fail "Could not create the Entware command."
 #!/bin/sh
 DATA_DIR="$AGENT_DIR/data"
 [ -r "$AGENT_DIR/env" ] && . "$AGENT_DIR/env"
@@ -1352,7 +1345,7 @@ export DATA_DIR
 [ -z "\${SSL_CERT_FILE:-}" ] || export SSL_CERT_FILE
 exec "$BIN_PATH" "\$@"
 EOF
-  chmod 755 /opt/bin/beszel-agent
+  chmod 755 /opt/bin/safa-agent
 
   if [ "$AUTO_UPDATE_FLAG" = true ]; then
     AUTO_UPDATE=y
@@ -1368,16 +1361,16 @@ EOF
       opkg install cron || fail "Could not install Entware cron."
     fi
     [ -d /opt/etc/cron.daily ] || fail "Entware cron.daily directory is unavailable."
-    # Don't name this beszel-agent: pidof and killall would match it as the agent.
-    cat > /opt/etc/cron.daily/beszel-agent-update <<EOF
+    # Don't name this safa-agent: pidof and killall would match it as the agent.
+    cat > /opt/etc/cron.daily/safa-agent-update <<EOF
 #!/bin/sh
-/opt/bin/beszel-agent update >/dev/null 2>&1
+/opt/bin/safa-agent update >/dev/null 2>&1
 EOF
-    chmod 755 /opt/etc/cron.daily/beszel-agent-update
+    chmod 755 /opt/etc/cron.daily/safa-agent-update
     /opt/etc/init.d/S10cron start || fail "Could not start Entware cron."
     echo "Daily updates have been enabled via Entware cron."
     ;;
-  *) rm -f /opt/etc/cron.daily/beszel-agent-update ;;
+  *) rm -f /opt/etc/cron.daily/safa-agent-update ;;
   esac
 
 elif is_freebsd; then
@@ -1409,59 +1402,59 @@ EOF
   chown "root:${AGENT_USER}" "$AGENT_DIR/env"
   
   # Create the rc service file if it doesn't exist
-  if [ ! -f /usr/local/etc/rc.d/beszel-agent ]; then
+  if [ ! -f /usr/local/etc/rc.d/safa-agent ]; then
     echo "Creating FreeBSD rc service..."
-    generate_freebsd_rc_service > /usr/local/etc/rc.d/beszel-agent
+    generate_freebsd_rc_service > /usr/local/etc/rc.d/safa-agent
     # Set proper permissions for the rc script
-    chmod 755 /usr/local/etc/rc.d/beszel-agent
+    chmod 755 /usr/local/etc/rc.d/safa-agent
   else
     echo "FreeBSD rc service file already exists. Skipping creation."
   fi
 
   if is_pfsense; then
     echo "Creating pfSense boot script..."
-    generate_appliance_boot_script > /usr/local/etc/rc.d/beszel-agent-start.sh
-    chmod 755 /usr/local/etc/rc.d/beszel-agent-start.sh
+    generate_appliance_boot_script > /usr/local/etc/rc.d/safa-agent-start.sh
+    chmod 755 /usr/local/etc/rc.d/safa-agent-start.sh
   elif is_opnsense; then
     # OPNsense does not execute /usr/local/etc/rc.d/*.sh at boot, so the
     # pfSense hook above would never run. Install the same script as a syshook.
     echo "Creating OPNsense boot script..."
     mkdir -p /usr/local/etc/rc.syshook.d/start
-    generate_appliance_boot_script > /usr/local/etc/rc.syshook.d/start/99-beszel-agent
-    chmod 755 /usr/local/etc/rc.syshook.d/start/99-beszel-agent
+    generate_appliance_boot_script > /usr/local/etc/rc.syshook.d/start/99-safa-agent
+    chmod 755 /usr/local/etc/rc.syshook.d/start/99-safa-agent
   fi
 
   # Enable and start the service
   echo "Enabling and starting the agent service..."
-  sysrc beszel_agent_enable="YES"
-  sysrc beszel_agent_user="${AGENT_USER}"
+  sysrc safa_agent_enable="YES"
+  sysrc safa_agent_user="${AGENT_USER}"
 
-  # sysrc writes to /etc/rc.conf, but rc.subr sources /etc/rc.conf.d/beszel_agent
+  # sysrc writes to /etc/rc.conf, but rc.subr sources /etc/rc.conf.d/safa_agent
   # afterwards, so a stale or third-party file there silently overrides the value
   # we just set. The service then refuses to start, and rc.subr's own error points
   # at /etc/rc.conf, which looks correct. Verify the flag actually took effect.
   # An empty value means this rc.subr does not support "rcvar"; skip the check.
-  rcvar_value=$(service beszel-agent rcvar 2>/dev/null | sed -n 's/^beszel_agent_enable="\(.*\)"$/\1/p')
+  rcvar_value=$(service safa-agent rcvar 2>/dev/null | sed -n 's/^safa_agent_enable="\(.*\)"$/\1/p')
   if [ -n "$rcvar_value" ]; then
     case "$rcvar_value" in
     [Yy][Ee][Ss] | [Tt][Rr][Uu][Ee] | [Oo][Nn] | 1) ;;
     *)
-      echo "Error: beszel_agent_enable resolves to \"${rcvar_value}\" even though it was just set to YES in /etc/rc.conf."
+      echo "Error: safa_agent_enable resolves to \"${rcvar_value}\" even though it was just set to YES in /etc/rc.conf."
       echo "Another rc configuration file is overriding it. The most likely cause is a leftover:"
-      echo "  /etc/rc.conf.d/beszel_agent"
+      echo "  /etc/rc.conf.d/safa_agent"
       echo "Remove or correct that file, then re-run this installer."
       exit 1
       ;;
     esac
   fi
 
-  service beszel-agent restart || fail "Could not start the agent; check service logs."
+  service safa-agent restart || fail "Could not start the agent; check service logs."
   
   # Check if service started successfully
   sleep 2
-  if ! service beszel-agent status | grep -q "is running"; then
-    echo "Error: The Beszel Agent service failed to start. Checking logs..."
-    tail -n 20 /var/log/beszel_agent.log
+  if ! service safa-agent status | grep -q "is running"; then
+    echo "Error: The Safa Agent service failed to start. Checking logs..."
+    tail -n 20 /var/log/safa_agent.log
     exit 1
   fi
 
@@ -1475,36 +1468,36 @@ EOF
   fi
   case "$AUTO_UPDATE" in
   [Yy]*)
-    echo "Setting up daily automatic updates for beszel-agent..."
+    echo "Setting up daily automatic updates for safa-agent..."
 
     # Create cron job in /etc/cron.d 
-    cat >/etc/cron.d/beszel-agent <<EOF
-# Beszel Agent daily update job
+    cat >/etc/cron.d/safa-agent <<EOF
+# Safa Agent daily update job
 12 0 * * * root $BIN_PATH update >/dev/null 2>&1
 EOF
-    chmod 644 /etc/cron.d/beszel-agent
+    chmod 644 /etc/cron.d/safa-agent
     printf "\nDaily updates have been enabled via /etc/cron.d.\n"
     ;;
   esac
 
   # Check service status
-  if ! service beszel-agent status >/dev/null 2>&1; then
-    echo "Error: The Beszel Agent service is not running."
-    service beszel-agent status
+  if ! service safa-agent status >/dev/null 2>&1; then
+    echo "Error: The Safa Agent service is not running."
+    service safa-agent status
     exit 1
   fi
 
 else
   # Original systemd service installation code
-  if [ ! -f /etc/systemd/system/beszel-agent.service ]; then
+  if [ ! -f /etc/systemd/system/safa-agent.service ]; then
     echo "Creating the systemd service for the agent..."
 
     # Detect NVIDIA devices and grant device permissions
     NVIDIA_DEVICES=$(detect_nvidia_devices)
 
-    cat >/etc/systemd/system/beszel-agent.service <<EOF
+    cat >/etc/systemd/system/safa-agent.service <<EOF
 [Unit]
-Description=Beszel Agent Service
+Description=Safa Agent Service
 Wants=network-online.target
 After=network-online.target
 
@@ -1515,10 +1508,10 @@ Environment="TOKEN=$TOKEN"
 Environment="HUB_URL=$HUB_URL"
 # Environment="EXTRA_FILESYSTEMS=sdb"
 ExecStart=$BIN_PATH
-User=beszel
+User=safa
 Restart=on-failure
 RestartSec=5
-StateDirectory=beszel-agent
+StateDirectory=safa-agent
 
 # Security/sandboxing settings
 KeyringMode=private
@@ -1547,31 +1540,31 @@ EOF
     SED_KEY=$(escape_sed_replacement "$KEY")
     SED_TOKEN=$(escape_sed_replacement "$TOKEN")
     SED_HUB_URL=$(escape_sed_replacement "$HUB_URL")
-    [ "$PORT_PROVIDED" = "true" ] && sed -i "s|^Environment=\"PORT=.*\"|Environment=\"PORT=$SED_PORT\"|" /etc/systemd/system/beszel-agent.service
-    [ "$KEY_PROVIDED" = "true" ] && sed -i "s|^Environment=\"KEY=.*\"|Environment=\"KEY=$SED_KEY\"|" /etc/systemd/system/beszel-agent.service
-    [ "$TOKEN_PROVIDED" = "true" ] && sed -i "s|^Environment=\"TOKEN=.*\"|Environment=\"TOKEN=$SED_TOKEN\"|" /etc/systemd/system/beszel-agent.service
-    [ "$HUB_URL_PROVIDED" = "true" ] && sed -i "s|^Environment=\"HUB_URL=.*\"|Environment=\"HUB_URL=$SED_HUB_URL\"|" /etc/systemd/system/beszel-agent.service
+    [ "$PORT_PROVIDED" = "true" ] && sed -i "s|^Environment=\"PORT=.*\"|Environment=\"PORT=$SED_PORT\"|" /etc/systemd/system/safa-agent.service
+    [ "$KEY_PROVIDED" = "true" ] && sed -i "s|^Environment=\"KEY=.*\"|Environment=\"KEY=$SED_KEY\"|" /etc/systemd/system/safa-agent.service
+    [ "$TOKEN_PROVIDED" = "true" ] && sed -i "s|^Environment=\"TOKEN=.*\"|Environment=\"TOKEN=$SED_TOKEN\"|" /etc/systemd/system/safa-agent.service
+    [ "$HUB_URL_PROVIDED" = "true" ] && sed -i "s|^Environment=\"HUB_URL=.*\"|Environment=\"HUB_URL=$SED_HUB_URL\"|" /etc/systemd/system/safa-agent.service
   fi
 
-  # Let the agent service (not the beszel user) read the system journal for service logs.
+  # Let the agent service (not the safa user) read the system journal for service logs.
   # Admins can opt out with a drop-in that sets an empty SupplementaryGroups=.
-  if getent group systemd-journal >/dev/null 2>&1 && ! grep -q '^SupplementaryGroups=' /etc/systemd/system/beszel-agent.service; then
+  if getent group systemd-journal >/dev/null 2>&1 && ! grep -q '^SupplementaryGroups=' /etc/systemd/system/safa-agent.service; then
     echo "Granting the agent service read access to the systemd journal"
-    sed -i '/^User=beszel$/a SupplementaryGroups=systemd-journal' /etc/systemd/system/beszel-agent.service
+    sed -i '/^User=safa$/a SupplementaryGroups=systemd-journal' /etc/systemd/system/safa-agent.service
   fi
 
   # ProtectSystem=strict makes /var/tmp read-only, but dnf4 and zypper run as a non-root
   # user keep temporary files in /var/tmp, so package update checks fail without this.
-  if grep -q '^ProtectSystem=strict$' /etc/systemd/system/beszel-agent.service && ! grep -q '^PrivateTmp=' /etc/systemd/system/beszel-agent.service; then
+  if grep -q '^ProtectSystem=strict$' /etc/systemd/system/safa-agent.service && ! grep -q '^PrivateTmp=' /etc/systemd/system/safa-agent.service; then
     echo "Giving the agent service a private writable /tmp and /var/tmp"
-    sed -i '/^ProtectSystem=strict$/a PrivateTmp=yes' /etc/systemd/system/beszel-agent.service
+    sed -i '/^ProtectSystem=strict$/a PrivateTmp=yes' /etc/systemd/system/safa-agent.service
   fi
 
   # Load and start the service
   printf "\nLoading and starting the agent service...\n"
   systemctl daemon-reload
-  systemctl enable beszel-agent.service >/dev/null 2>&1
-  systemctl restart beszel-agent.service || fail "Could not start the agent; check service logs."
+  systemctl enable safa-agent.service >/dev/null 2>&1
+  systemctl restart safa-agent.service || fail "Could not start the agent; check service logs."
 
 
 
@@ -1587,13 +1580,13 @@ EOF
   fi
   case "$AUTO_UPDATE" in
   [Yy]*)
-    echo "Setting up daily automatic updates for beszel-agent..."
+    echo "Setting up daily automatic updates for safa-agent..."
 
     # Create systemd service for the daily update
-    cat >/etc/systemd/system/beszel-agent-update.service <<EOF
+    cat >/etc/systemd/system/safa-agent-update.service <<EOF
 [Unit]
-Description=Update beszel-agent if needed
-Wants=beszel-agent.service
+Description=Update safa-agent if needed
+Wants=safa-agent.service
 
 [Service]
 Type=oneshot
@@ -1601,9 +1594,9 @@ ExecStart=$BIN_PATH update
 EOF
 
     # Create systemd timer for the daily update
-    cat >/etc/systemd/system/beszel-agent-update.timer <<EOF
+    cat >/etc/systemd/system/safa-agent-update.timer <<EOF
 [Unit]
-Description=Run beszel-agent update daily
+Description=Run safa-agent update daily
 
 [Timer]
 OnCalendar=daily
@@ -1615,16 +1608,16 @@ WantedBy=timers.target
 EOF
 
     systemctl daemon-reload
-    systemctl enable --now beszel-agent-update.timer >/dev/null 2>&1
+    systemctl enable --now safa-agent-update.timer >/dev/null 2>&1
 
     printf "\nDaily updates have been enabled.\n"
     ;;
   esac
 
   # Wait for the service to start or fail
-  if [ "$(systemctl is-active beszel-agent.service)" != "active" ]; then
-    echo "Error: The Beszel Agent service is not running."
-    echo "$(systemctl status beszel-agent.service)"
+  if [ "$(systemctl is-active safa-agent.service)" != "active" ]; then
+    echo "Error: The Safa Agent service is not running."
+    echo "$(systemctl status safa-agent.service)"
     exit 1
   fi
 fi
@@ -1633,4 +1626,4 @@ UPGRADE_PENDING=false
 RUNNING_ADDRESS=$(configured_address)
 [ -n "$RUNNING_ADDRESS" ] || RUNNING_ADDRESS=$PORT
 
-printf "\n\033[32mBeszel Agent has been installed successfully! It is now running on $RUNNING_ADDRESS.\033[0m\n"
+printf "\n\033[32mSafa Agent has been installed successfully! It is now running on $RUNNING_ADDRESS.\033[0m\n"

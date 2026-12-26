@@ -9,7 +9,7 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbtests "ganigeorgiev.com/pocketbase/pocketbase/tests"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

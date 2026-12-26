@@ -21,9 +21,9 @@ export default function () {
 	// Load once on mount; switching between login routes reuses the result.
 	useEffect(() => {
 		const controller = new AbortController()
-		const autoLogin = !!globalThis.BESZEL.AUTO_LOGIN
+		const autoLogin = !!globalThis.SAFA.AUTO_LOGIN
 		// keep the title neutral while automatic authentication may still succeed
-		document.title = autoLogin ? "Beszel" : `${t`Login`} / Beszel`
+		document.title = autoLogin ? "Safa" : `${t`Login`} / Safa`
 		loadLogin(
 			pb,
 			{
@@ -40,7 +40,7 @@ export default function () {
 					$authenticated.set(true)
 					return
 				}
-				document.title = `${t`Login`} / Beszel`
+				document.title = `${t`Login`} / Safa`
 				setLogin(result)
 			})
 			.catch((error) => {

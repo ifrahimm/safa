@@ -8,10 +8,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/agent/btrfs"
-	"github.com/henrygd/beszel/agent/zfs"
-	"github.com/henrygd/beszel/internal/entities/system"
-	zfsentity "github.com/henrygd/beszel/internal/entities/zfs"
+	"github.com/ifrahimm/safa/agent/btrfs"
+	"github.com/ifrahimm/safa/agent/zfs"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	zfsentity "github.com/ifrahimm/safa/internal/entities/zfs"
 )
 
 // zfsDatasetUsage holds usage values for a ZFS dataset mountpoint.

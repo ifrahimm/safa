@@ -29,6 +29,13 @@ func TestIsAppRoute(t *testing.T) {
 		{"/system/abc123/", "/", true},
 		{"/settings", "/", true},
 		{"/settings/general", "/", true},
+		{"/map", "/", true},
+		{"/map/", "/", true},
+		{"/Map", "/", true},
+		{"/diagrams", "/", true},
+		{"/diagrams/", "/", true},
+		{"/diagrams/abc123", "/", true},
+		{"/diagrams/abc123/", "/", true},
 
 		// unknown paths
 		{"/.env", "/", false},
@@ -39,21 +46,26 @@ func TestIsAppRoute(t *testing.T) {
 		{"/system/", "/", false},
 		{"/system/abc/def", "/", false},
 		{"/settings/general/extra", "/", false},
+		{"/diagrams/abc/def", "/", false},
+		{"/diagramsx", "/", false},
+		{"/mapx", "/", false},
 		{"/containersx", "/", false},
 
 		// base path, prefix not stripped by proxy
-		{"/beszel", "/beszel/", true},
-		{"/beszel/", "/beszel/", true},
-		{"/beszel/containers", "/beszel/", true},
-		{"/beszel/proxmox", "/beszel/", true},
-		{"/beszel/system/abc123", "/beszel/", true},
-		{"/beszel/.env", "/beszel/", false},
-		{"/beszelx", "/beszel/", false},
+		{"/safa", "/safa/", true},
+		{"/safa/", "/safa/", true},
+		{"/safa/containers", "/safa/", true},
+		{"/safa/proxmox", "/safa/", true},
+		{"/safa/map", "/safa/", true},
+		{"/safa/diagrams/abc123", "/safa/", true},
+		{"/safa/system/abc123", "/safa/", true},
+		{"/safa/.env", "/safa/", false},
+		{"/safax", "/safa/", false},
 
 		// base path, prefix stripped by proxy
-		{"/", "/beszel/", true},
-		{"/containers", "/beszel/", true},
-		{"/.env", "/beszel/", false},
+		{"/", "/safa/", true},
+		{"/containers", "/safa/", true},
+		{"/.env", "/safa/", false},
 	}
 
 	for _, tt := range tests {
@@ -75,8 +87,8 @@ func TestGetPublicAppInfoAutoLogin(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// prefixed vars take precedence, so an empty value overrides any ambient env
-			t.Setenv("BESZEL_HUB_AUTO_LOGIN", tt.autoLogin)
-			t.Setenv("BESZEL_HUB_TRUSTED_AUTH_HEADER", tt.trustedHeader)
+			t.Setenv("SAFA_HUB_AUTO_LOGIN", tt.autoLogin)
+			t.Setenv("SAFA_HUB_TRUSTED_AUTH_HEADER", tt.trustedHeader)
 			info := getPublicAppInfo(&Hub{appURL: "http://localhost:8090"})
 			assert.Equal(t, tt.want, info.AUTO_LOGIN)
 		})

@@ -13,7 +13,7 @@ import { Separator } from "../ui/separator"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../ui/sheet"
 import { formatGuestBytes, GuestStatusBadge, guestTypeLabel } from "./proxmox-table-columns"
 
-/** Proxmox VE API responses for a guest, from /api/beszel/proxmox/guest */
+/** Proxmox VE API responses for a guest, from /api/safa/proxmox/guest */
 interface GuestDetails {
 	type: "qemu" | "lxc"
 	/** /nodes/{node}/{type}/{vmid}/status/current */
@@ -64,7 +64,7 @@ export function GuestSheet({
 		setDetails(null)
 		setError(null)
 		setIsLoading(true)
-		pb.send<GuestDetails>("/api/beszel/proxmox/guest", {
+		pb.send<GuestDetails>("/api/safa/proxmox/guest", {
 			query: { system: guest.system, vmid: guest.vmid },
 		})
 			.then((res) => {

@@ -181,7 +181,7 @@ export default function PackageUpdatesTable({
 	useEffect(() => {
 		if (!isOnline) return
 		let cancelled = false
-		pb.send<PackageUpdates>("/api/beszel/package-updates", { query: { system: systemId } })
+		pb.send<PackageUpdates>("/api/safa/package-updates", { query: { system: systemId } })
 			.then((result) => {
 				if (cancelled) return
 				setResult({ systemId, data: result })

@@ -8,9 +8,9 @@ import (
 	"weak"
 
 	"github.com/blang/semver"
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 
-	"github.com/henrygd/beszel/internal/common"
+	"github.com/ifrahimm/safa/internal/common"
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/lxzan/gws"
@@ -159,7 +159,7 @@ func (ws *WsConn) handleAgentRequest(req *PendingRequest, handler ResponseHandle
 		data := message.Data.Bytes()
 
 		// Legacy format - unmarshal directly
-		if ws.agentVersion.LT(beszel.MinVersionAgentResponse) {
+		if ws.agentVersion.LT(safa.MinVersionAgentResponse) {
 			return handler.HandleLegacy(data)
 		}
 

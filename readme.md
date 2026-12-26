@@ -1,74 +1,43 @@
-# Beszel
+# Safa
 
-Beszel is a lightweight server monitoring platform that includes Docker statistics, historical data, and alert functions.
+Safa is a lightweight, self-hosted server monitoring dashboard with a live infrastructure map and a built-in architecture diagram editor.
 
-It has a friendly web interface, simple configuration, and is ready to use out of the box. It supports automatic backup, multi-user, OAuth authentication, and API access.
+Safa is a renamed fork of [Beszel](https://github.com/henrygd/beszel) by henrygd, licensed under the MIT License. It keeps Beszel's lightweight hub-and-agent monitoring core and adds:
 
-[![agent Docker Image Size](https://img.shields.io/docker/image-size/henrygd/beszel-agent/latest?logo=docker&label=agent%20image%20size)](https://hub.docker.com/r/henrygd/beszel-agent)
-[![hub Docker Image Size](https://img.shields.io/docker/image-size/henrygd/beszel/latest?logo=docker&label=hub%20image%20size)](https://hub.docker.com/r/henrygd/beszel)
-[![MIT license](https://img.shields.io/github/license/henrygd/beszel?color=%239944ee)](https://github.com/henrygd/beszel/blob/main/LICENSE)
-[![Crowdin](https://badges.crowdin.net/beszel/localized.svg)](https://crowdin.com/project/beszel)
-
-![Screenshot of Beszel dashboard and system page, side by side. The dashboard shows metrics from multiple connected systems, while the system page shows detailed metrics for a single system.](https://henrygd-assets.b-cdn.net/beszel/screenshot-new.png)
-
-## Features
-
-- **Lightweight**: Smaller and less resource-intensive than leading solutions.
-- **Simple**: Easy setup with little manual configuration required.
-- **Alerts**: Configurable alerts for most metrics. Supports many notification services.
-- **Docker stats**: Tracks CPU, memory, and network usage history for each container.
-- **Network monitoring**: Monitor response time and interruptions directly from agents.
-- **S.M.A.R.T.**: Disk health data and notifications on drive failure.
-- **Multi-user**: Users manage their own systems. Admins can share systems across users.
-- **OAuth / OIDC**: Supports many OAuth2 providers. Password auth can be disabled.
-- **Automatic backups**: Save to and restore from disk or S3-compatible storage.
-<!-- - **REST API**: Use or update your data in your own scripts and applications. -->
+- **Live Map**: hosts, Compose stacks, containers, systemd services, and network monitors on one interactive canvas.
+- **Diagrams**: a React Flow editor for hand-authored architecture diagrams with live bindings to monitored systems, containers, services, and monitors.
+- **Presentation mode**: fullscreen read-only views for wallboards and dashboards.
+- **Fork features**: everything from upstream Beszel — host/GPU/container metrics, systemd services, S.M.A.R.T., ZFS, alerts, network monitors, OAuth/OIDC, and automatic backups.
 
 ## Architecture
 
-Beszel consists of two main components: the **hub** and the **agent**.
+- **Hub**: Go + PocketBase application serving the dashboard and API.
+- **Agent**: lightweight Go binary running on each monitored host, reporting over WebSocket or SSH.
 
-- **Hub**: A web application built on [PocketBase](https://pocketbase.io/) that provides a dashboard for viewing and managing connected systems.
-- **Agent**: Runs on each system you want to monitor and communicates system metrics to the hub.
+## Development
 
-## Getting started
+```sh
+make test
+cd internal/site && bun install && bun run build && bun test
+```
 
-The [quick start guide](https://beszel.dev/guide/getting-started) and other documentation is available on our website, [beszel.dev](https://beszel.dev). You'll be up and running in a few minutes.
+Build static binaries for containers:
 
-## Screenshots
+```sh
+CGO_ENABLED=0 make build-hub
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-w -s" -o build/safa-agent-static ./internal/cmd/agent
+```
 
-![Dashboard](https://beszel.dev/image/dashboard.png)
-![System page](https://beszel.dev/image/system-full.png)
-![Notification Settings](https://beszel.dev/image/settings-notifications.png)
+## Deployment
 
-## Supported metrics
+Deployment files live in `deploy/`:
 
-- **CPU usage** - Host system and Docker / Podman containers.
-- **Memory usage** - Host system and containers. Includes swap and ZFS ARC.
-- **Disk usage** - Host system. Supports multiple partitions and devices.
-- **Disk I/O** - Host system. Supports multiple partitions and devices.
-- **Network usage** - Host system and containers.
-- **Load average** - Host system.
-- **Temperature** - Host system sensors.
-- **Fan speed** - Host system sensors (Linux, via `/sys/class/hwmon`).
-- **GPU usage / power draw** - Nvidia, AMD, and Intel.
-- **Battery charge** - Host system and some peripherals.
-- **Containers** - Status and metrics of all running Docker / Podman containers.
-- **S.M.A.R.T.** - Host system disk health (includes eMMC wear/EOL and Linux mdraid array health via sysfs when available).
-- **ZFS** - Pool capacity, usage, health, I/O throughput, scrub status, and per-dataset usage.
+- `deploy/safa/Dockerfile.hub` and `deploy/safa/Dockerfile.agent`
+- `deploy/gojo/compose.yml`
+- `deploy/sukuna/compose.yml`
 
-## Help and discussion
+Operational notes, upstream sync guidance, and local deployment details are in [FORK_NOTES.md](FORK_NOTES.md).
 
-Please search existing issues and discussions before opening a new one. I try my best to respond, but may not always have time to do so.
+## Attribution and License
 
-#### Bug reports and feature requests
-
-Bug reports and feature requests can be posted on [GitHub issues](https://github.com/henrygd/beszel/issues).
-
-#### Support and general discussion
-
-Support requests and general discussion can be posted on [GitHub discussions](https://github.com/henrygd/beszel/discussions) or the community-run [Matrix room](https://matrix.to/#/#beszel:matrix.org): `#beszel:matrix.org`.
-
-## License
-
-Beszel is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
+Safa is based on [Beszel](https://github.com/henrygd/beszel), copyright (c) 2024 henrygd, and is distributed under the MIT License. See [LICENSE](LICENSE) for the full license text.

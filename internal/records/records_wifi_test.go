@@ -3,7 +3,7 @@ package records
 import (
 	"testing"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 func TestWiFiAverageAvailableSamples(t *testing.T) {

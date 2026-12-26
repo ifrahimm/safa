@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 // JXA exposes the system CoreWLAN framework without cgo, private airport tools,

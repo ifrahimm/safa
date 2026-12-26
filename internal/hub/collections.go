@@ -2,7 +2,7 @@ package hub
 
 import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 )
 
 type collectionRules struct {
@@ -13,7 +13,7 @@ type collectionRules struct {
 	delete *string
 }
 
-// setCollectionAuthSettings applies Beszel's collection auth settings.
+// setCollectionAuthSettings applies Safa's collection auth settings.
 func setCollectionAuthSettings(app core.App) error {
 	usersCollection, err := app.FindCollectionByNameOrId("users")
 	if err != nil {

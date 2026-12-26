@@ -1,6 +1,6 @@
 version: 2
 
-project_name: beszel
+project_name: safa
 
 before:
   hooks:
@@ -8,8 +8,8 @@ before:
     - go generate -run fetchsmartctl ./agent
 
 builds:
-  - id: beszel
-    binary: beszel
+  - id: safa
+    binary: safa
     main: internal/cmd/hub/hub.go
     env:
       - CGO_ENABLED=0
@@ -35,13 +35,13 @@ builds:
       - goos: darwin
         goarch: arm
 
-  - id: beszel-agent
-    binary: beszel-agent
+  - id: safa-agent
+    binary: safa-agent
     main: internal/cmd/agent/agent.go
     env:
       - CGO_ENABLED=0
     ldflags:
-      - -s -w -X github.com/henrygd/beszel/internal/ghupdate.buildGOARM={{ .Arm }}
+      - -s -w -X github.com/ifrahimm/safa/internal/ghupdate.buildGOARM={{ .Arm }}
     goos:
       - linux
       - darwin
@@ -87,8 +87,8 @@ builds:
       - goos: windows
         goarch: riscv64
 
-  - id: beszel-agent-linux-amd64-glibc
-    binary: beszel-agent
+  - id: safa-agent-linux-amd64-glibc
+    binary: safa-agent
     main: internal/cmd/agent/agent.go
     env:
       - CGO_ENABLED=0
@@ -100,16 +100,16 @@ builds:
       - amd64
 
 archives:
-  - id: beszel-agent
+  - id: safa-agent
     formats: [tar.gz]
     ids:
-      - beszel-agent
+      - safa-agent
     files:
       # keep goreleaser's defaults, which setting `files` replaces
       - LICENSE*
       - readme*
       # launcher script installed by Homebrew formulas next to the agent
-      - src: supplemental/scripts/beszel-agent-launcher.sh
+      - src: supplemental/scripts/safa-agent-launcher.sh
         strip_parent: true
     name_template: >-
       {{ .Binary }}_
@@ -120,19 +120,19 @@ archives:
       - goos: windows
         formats: [zip]
 
-  - id: beszel-agent-linux-amd64-glibc
+  - id: safa-agent-linux-amd64-glibc
     formats: [tar.gz]
     ids:
-      - beszel-agent-linux-amd64-glibc
+      - safa-agent-linux-amd64-glibc
     name_template: >-
       {{ .Binary }}_
       {{- .Os }}_
       {{- .Arch }}_glibc
 
-  - id: beszel
+  - id: safa
     formats: [tar.gz]
     ids:
-      - beszel
+      - safa
     name_template: >-
       {{ .Binary }}_
       {{- .Os }}_
@@ -142,30 +142,30 @@ archives:
         formats: [zip]
 
 nfpms:
-  - id: beszel-agent
-    package_name: beszel-agent
+  - id: safa-agent
+    package_name: safa-agent
     description: |-
-      Agent for Beszel
-      Beszel is a lightweight server monitoring platform that includes Docker
+      Agent for Safa
+      Safa is a lightweight server monitoring platform that includes Docker
       statistics, historical data, and alert functions. It has a friendly web
       interface, simple configuration, and is ready to use out of the box.
       It supports automatic backup, multi-user, OAuth authentication, and
       API access.
-    maintainer: henrygd <hank@henrygd.me>
+    maintainer: ifrahimm <ifrahimm@users.noreply.github.com>
     section: net
     ids:
-      - beszel-agent
+      - safa-agent
     formats:
       - deb
     contents:
-      - src: ./supplemental/debian/beszel-agent.service
-        dst: lib/systemd/system/beszel-agent.service
+      - src: ./supplemental/debian/safa-agent.service
+        dst: lib/systemd/system/safa-agent.service
         packager: deb
       - src: ./supplemental/debian/copyright
-        dst: usr/share/doc/beszel-agent/copyright
+        dst: usr/share/doc/safa-agent/copyright
         packager: deb
       - src: ./supplemental/debian/lintian-overrides
-        dst: usr/share/lintian/overrides/beszel-agent
+        dst: usr/share/lintian/overrides/safa-agent
         packager: deb
     scripts:
       postinstall: ./supplemental/debian/postinstall.sh
@@ -180,85 +180,81 @@ nfpms:
         config: ./supplemental/debian/config.sh
 
 scoops:
-  - ids: [beszel-agent]
-    name: beszel-agent
+  - ids: [safa-agent]
+    name: safa-agent
     repository:
-      owner: henrygd
-      name: beszel-scoops
-    homepage: "https://beszel.dev"
-    description: "Agent for Beszel, a lightweight server monitoring platform."
+      owner: ifrahimm
+      name: safa-scoops
+    homepage: "https://github.com/ifrahimm/safa"
+    description: "Agent for Safa, a lightweight server monitoring platform."
     license: MIT
     skip_upload: '{{ if eq (tolower .Env.IS_FORK) "true" }}true{{ else }}auto{{ end }}'
 
 # # Needs choco installed, so doesn't build on linux / default gh workflow :(
 # chocolateys:
-#   - title: Beszel Agent
-#     ids: [beszel-agent]
-#     package_source_url: https://github.com/henrygd/beszel-chocolatey
-#     owners: henrygd
-#     authors: henrygd
-#     summary: 'Agent for Beszel, a lightweight server monitoring platform.'
+#   - title: Safa Agent
+#     ids: [safa-agent]
+#     package_source_url: https://github.com/ifrahimm/safa-chocolatey
+#     owners: ifrahimm
+#     authors: ifrahimm
+#     summary: 'Agent for Safa, a lightweight server monitoring platform.'
 #     description: |
-#       Beszel is a lightweight server monitoring platform that includes Docker statistics, historical data, and alert functions.
+#       Safa is a lightweight server monitoring platform that includes Docker statistics, historical data, and alert functions.
 
 #       It has a friendly web interface, simple configuration, and is ready to use out of the box. It supports automatic backup, multi-user, OAuth authentication, and API access.
-#     license_url: https://github.com/henrygd/beszel/blob/main/LICENSE
-#     project_url: https://beszel.dev
-#     project_source_url: https://github.com/henrygd/beszel
-#     docs_url: https://beszel.dev/guide/getting-started
-#     icon_url: https://cdn.jsdelivr.net/gh/selfhst/icons/png/beszel.png
-#     bug_tracker_url: https://github.com/henrygd/beszel/issues
-#     copyright: 2025 henrygd
+#     license_url: https://github.com/ifrahimm/safa/blob/main/LICENSE
+#     project_url: https://github.com/ifrahimm/safa
+#     project_source_url: https://github.com/ifrahimm/safa
+#     docs_url: https://github.com/ifrahimm/safa
+#     icon_url: https://cdn.jsdelivr.net/gh/selfhst/icons/png/safa.png
+#     bug_tracker_url: https://github.com/ifrahimm/safa/issues
+#     copyright: 2025 ifrahimm
 #     tags: foss cross-platform admin monitoring
 #     require_license_acceptance: false
-#     release_notes: 'https://github.com/henrygd/beszel/releases/tag/v{{ .Version }}'
+#     release_notes: 'https://github.com/ifrahimm/safa/releases/tag/v{{ .Version }}'
 
 brews:
-  - ids: [beszel-agent]
-    name: beszel-agent
+  - ids: [safa-agent]
+    name: safa-agent
     repository:
-      owner: henrygd
-      name: homebrew-beszel
-    homepage: "https://beszel.dev"
-    description: "Agent for Beszel, a lightweight server monitoring platform."
+      owner: ifrahimm
+      name: homebrew-safa
+    homepage: "https://github.com/ifrahimm/safa"
+    description: "Agent for Safa, a lightweight server monitoring platform."
     license: MIT
     skip_upload: '{{ if eq (tolower .Env.IS_FORK) "true" }}true{{ else }}auto{{ end }}'
     extra_install: |
-      bin.install "beszel-agent-launcher.sh" => "beszel-agent-launcher"
+      bin.install "safa-agent-launcher.sh" => "safa-agent-launcher"
     caveats: |
-      The henrygd/beszel tap is deprecated. beszel-agent is now in homebrew-core.
+      Start safa-agent and restart it at login:
+        brew services start safa-agent
 
-      Because homebrew-core takes priority, `brew services start/restart beszel-agent`
-      may load the homebrew-core service, which does not read
-      ~/.config/beszel/beszel-agent.env, and the agent will fail to start.
-
-      To migrate to homebrew-core and keep your configuration, run:
-        curl -sL https://get.beszel.dev/brew -o /tmp/install-agent.sh && chmod +x /tmp/install-agent.sh && /tmp/install-agent.sh
-
-      Details: https://beszel.dev/guide/agent-installation
+      Configuration is stored in the Homebrew services environment file and can be
+      updated by re-running the installer from:
+        https://github.com/ifrahimm/safa
     service: |
-      run ["#{bin}/beszel-agent-launcher"]
-      log_path "#{Dir.home}/.cache/beszel/beszel-agent.log"
-      error_log_path "#{Dir.home}/.cache/beszel/beszel-agent.log"
+      run ["#{bin}/safa-agent-launcher"]
+      log_path "#{Dir.home}/.cache/safa/safa-agent.log"
+      error_log_path "#{Dir.home}/.cache/safa/safa-agent.log"
       keep_alive true
       restart_delay 5
       process_type :background
 
 winget:
-  - ids: [beszel-agent]
-    name: beszel-agent
-    package_identifier: henrygd.beszel-agent
-    publisher: henrygd
+  - ids: [safa-agent]
+    name: safa-agent
+    package_identifier: ifrahimm.safa-agent
+    publisher: ifrahimm
     license: MIT
-    license_url: "https://github.com/henrygd/beszel/blob/main/LICENSE"
-    copyright: "2025 henrygd"
-    homepage: "https://beszel.dev"
-    release_notes_url: "https://github.com/henrygd/beszel/releases/tag/v{{ .Version }}"
-    publisher_support_url: "https://github.com/henrygd/beszel/issues"
-    short_description: "Agent for Beszel, a lightweight server monitoring platform."
+    license_url: "https://github.com/ifrahimm/safa/blob/main/LICENSE"
+    copyright: "2025 ifrahimm"
+    homepage: "https://github.com/ifrahimm/safa"
+    release_notes_url: "https://github.com/ifrahimm/safa/releases/tag/v{{ .Version }}"
+    publisher_support_url: "https://github.com/ifrahimm/safa/issues"
+    short_description: "Agent for Safa, a lightweight server monitoring platform."
     skip_upload: '{{ if eq (tolower .Env.IS_FORK) "true" }}true{{ else }}auto{{ end }}'
     description: |
-      Beszel is a lightweight server monitoring platform that includes Docker
+      Safa is a lightweight server monitoring platform that includes Docker
       statistics, historical data, and alert functions. It has a friendly web
       interface, simple configuration, and is ready to use out of the box.
       It supports automatic backup, multi-user, OAuth authentication, and
@@ -268,9 +264,9 @@ winget:
       - monitoring
       - self-hosted
     repository:
-      owner: henrygd
-      name: beszel-winget
-      branch: henrygd.beszel-agent-{{ .Version }}
+      owner: ifrahimm
+      name: safa-winget
+      branch: ifrahimm.safa-agent-{{ .Version }}
       token: "{{ .Env.WINGET_TOKEN }}"
       # pull_request:
       #   enabled: true

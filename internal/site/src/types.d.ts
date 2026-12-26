@@ -5,7 +5,7 @@ import type { TagColors } from "@/lib/tags"
 
 // global window properties
 declare global {
-	var BESZEL: {
+	var SAFA: {
 		BASE_PATH: string
 		HUB_VERSION: string
 		HUB_URL: string
@@ -261,7 +261,7 @@ export interface ZfsVdev {
 	checksumErrs?: number
 }
 
-/** pending package update from GET /api/beszel/package-updates */
+/** pending package update from GET /api/safa/package-updates */
 export interface PackageUpdate {
 	name: string
 	/** installed version, missing if unknown */
@@ -826,7 +826,7 @@ export interface SystemdServiceDetails {
 	WantsMountsFor: any[]
 }
 
-export interface BeszelInfo {
+export interface SafaInfo {
 	key: string // public key
 	v: string // version
 	cu: boolean // check updates

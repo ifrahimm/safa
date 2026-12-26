@@ -20,18 +20,18 @@ ARG TARGETOS TARGETARCH TARGETVARIANT
 RUN if [ "$TARGETARCH" = "arm" ] && [ -n "$TARGETVARIANT" ]; then \
     export GOARM="${TARGETVARIANT#v}"; \
   fi; \
-  CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags "-w -s" -o /beszel ./internal/cmd/hub
+  CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags "-w -s" -o /safa ./internal/cmd/hub
 
 # ? -------------------------
 FROM scratch
 
-COPY --from=builder /beszel /
+COPY --from=builder /safa /
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 
 # Ensure data persistence across container recreations
-VOLUME ["/beszel_data"]
+VOLUME ["/safa_data"]
 
 EXPOSE 8090
 
-ENTRYPOINT [ "/beszel" ]
+ENTRYPOINT [ "/safa" ]
 CMD ["serve", "--http=0.0.0.0:8090"]

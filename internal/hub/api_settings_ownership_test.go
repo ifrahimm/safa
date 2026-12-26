@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
@@ -20,15 +20,15 @@ func TestSettingsOwnershipUpdates(t *testing.T) {
 			t.Setenv("SHARE_ALL_SYSTEMS", fmt.Sprint(shareAll))
 			hub, handler := firstUserTestMux(t)
 			defer hub.Cleanup()
-			a, err := beszelTests.CreateUser(hub, "owner@example.invalid", "password123")
+			a, err := safaTests.CreateUser(hub, "owner@example.invalid", "password123")
 			require.NoError(t, err)
-			b, err := beszelTests.CreateUser(hub, "other@example.invalid", "password123")
+			b, err := safaTests.CreateUser(hub, "other@example.invalid", "password123")
 			require.NoError(t, err)
-			empty, err := beszelTests.CreateUser(hub, "empty@example.invalid", "password123")
+			empty, err := safaTests.CreateUser(hub, "empty@example.invalid", "password123")
 			require.NoError(t, err)
 			auth, err := a.NewAuthToken()
 			require.NoError(t, err)
-			superuser, err := beszelTests.CreateSuperuser(hub, "maintenance@example.invalid", "password123")
+			superuser, err := safaTests.CreateSuperuser(hub, "maintenance@example.invalid", "password123")
 			require.NoError(t, err)
 			superAuth, err := superuser.NewAuthToken()
 			require.NoError(t, err)
@@ -42,13 +42,13 @@ func TestSettingsOwnershipUpdates(t *testing.T) {
 				create     map[string]any
 				edit       map[string]any
 			}
-			systems, err := beszelTests.CreateSystems(hub, 1, a.Id, "paused")
+			systems, err := safaTests.CreateSystems(hub, 1, a.Id, "paused")
 			require.NoError(t, err)
-			targets, err := beszelTests.CreateSystems(hub, 1, b.Id, "paused")
+			targets, err := safaTests.CreateSystems(hub, 1, b.Id, "paused")
 			require.NoError(t, err)
 			// The settings recipient has no settings record, and the target system has
 			// no fingerprint, so uniqueness constraints cannot mask an ownership bypass.
-			_, err = beszelTests.CreateRecord(hub, "quiet_hours", map[string]any{
+			_, err = safaTests.CreateRecord(hub, "quiet_hours", map[string]any{
 				"user": b.Id, "type": "one-time",
 				"start": now.Add(time.Hour).Format(time.RFC3339), "end": now.Add(2 * time.Hour).Format(time.RFC3339),
 			})
@@ -75,7 +75,7 @@ func TestSettingsOwnershipUpdates(t *testing.T) {
 			}
 			for _, tc := range cases {
 				t.Run(tc.collection, func(t *testing.T) {
-					record, err := beszelTests.CreateRecord(hub, tc.collection, tc.create)
+					record, err := safaTests.CreateRecord(hub, tc.collection, tc.create)
 					require.NoError(t, err)
 					path := "/api/collections/" + tc.collection + "/records/" + record.Id
 					patch := func(body map[string]any, token string) *httptest.ResponseRecorder {

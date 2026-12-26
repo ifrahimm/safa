@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/henrygd/beszel/internal/hub/utils"
-	"github.com/henrygd/beszel/internal/migrations"
+	"github.com/ifrahimm/safa/internal/hub/utils"
+	"github.com/ifrahimm/safa/internal/migrations"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -90,7 +90,7 @@ func (um *UserManager) InitializeUserSettings(e *core.RecordEvent) error {
 }
 
 // Custom API endpoint to create the first user.
-// Mimics previous default behavior in PocketBase < 0.23.0 allowing user to be created through the Beszel UI.
+// Mimics previous default behavior in PocketBase < 0.23.0 allowing user to be created through the Safa UI.
 func (um *UserManager) CreateFirstUser(e *core.RequestEvent) error {
 	// Consume the complete body before evaluating the one-time bootstrap state.
 	data := struct {

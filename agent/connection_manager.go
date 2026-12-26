@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/gliderlabs/ssh"
-	"github.com/henrygd/beszel/agent/health"
-	"github.com/henrygd/beszel/agent/utils"
+	"github.com/ifrahimm/safa/agent/health"
+	"github.com/ifrahimm/safa/agent/utils"
 )
 
 // ConnectionManager manages the connection state and events for the agent.
@@ -426,7 +426,7 @@ func (c *ConnectionManager) closeWebSocket() {
 }
 
 // shouldExitOnErr checks if the error is a DNS resolution failure and if the
-// EXIT_ON_DNS_ERROR env var is set. https://github.com/henrygd/beszel/issues/1924.
+// EXIT_ON_DNS_ERROR env var is set. https://github.com/ifrahimm/safa/issues/1924.
 func shouldExitOnErr(err error) bool {
 	if val, _ := utils.GetEnv("EXIT_ON_DNS_ERROR"); val == "true" {
 		if opErr, ok := errors.AsType[*net.OpError](err); ok {

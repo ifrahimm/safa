@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/fxamacker/cbor/v2"
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/smart"
-	"github.com/henrygd/beszel/internal/entities/zfs"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/zfs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

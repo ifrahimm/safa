@@ -1,7 +1,7 @@
-// Package agent implements the Beszel monitoring agent that collects and serves system metrics.
+// Package agent implements the Safa monitoring agent that collects and serves system metrics.
 //
 // The agent runs on monitored systems and communicates collected data
-// to the Beszel hub for centralized monitoring and alerting.
+// to the Safa hub for centralized monitoring and alerting.
 package agent
 
 import (
@@ -14,11 +14,11 @@ import (
 	"time"
 
 	"github.com/gliderlabs/ssh"
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/agent/deltatracker"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/agent/deltatracker"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/system"
 	gossh "golang.org/x/crypto/ssh"
 )
 
@@ -118,7 +118,7 @@ func NewAgent(dataDir ...string) (agent *Agent, err error) {
 		}
 	}
 
-	slog.Debug(beszel.Version)
+	slog.Debug(safa.Version)
 
 	agent.warnIfRootCgroup()
 

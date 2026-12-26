@@ -41,7 +41,7 @@ func swapCpuContainerSeams(t *testing.T) {
 	inLxc = sync.OnceValue(detectLxc)
 	lastCgroupCpuSamples = make(map[uint16]cgroupCpuSample)
 	os.Unsetenv("container")
-	t.Setenv("BESZEL_AGENT_USE_CGROUP", "")
+	t.Setenv("SAFA_AGENT_USE_CGROUP", "")
 	t.Setenv("USE_CGROUP", "")
 
 	tmp := t.TempDir()
@@ -134,7 +134,7 @@ func TestCpuDetailsPreferContainerCpusetOverDocker(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			swapCpuContainerSeams(t)
 			markLxc(t)
-			writeCpuFixture(t, procSelfCgroup, "0::/system.slice/beszel-agent.service\n")
+			writeCpuFixture(t, procSelfCgroup, "0::/system.slice/safa-agent.service\n")
 			writeCpuFixture(t, cgroupMountinfo, "")
 			writeCpuFixture(t, filepath.Join(cgroupRoot, "cpuset.cpus.effective"), tt.cpus+"\n")
 			// CPU time quota is independent of the number of assigned CPUs.
@@ -190,12 +190,12 @@ func TestContainerCpuCount(t *testing.T) {
 			}
 			file := "cpuset.cpus.effective"
 			if tt.v1 {
-				writeCpuFixture(t, procSelfCgroup, "3:cpuset:/system.slice/beszel-agent.service\n")
+				writeCpuFixture(t, procSelfCgroup, "3:cpuset:/system.slice/safa-agent.service\n")
 				writeCpuFixture(t, cgroupMountinfo,
 					"30 25 0:26 / "+cgroupRoot+" rw - cgroup cgroup rw,cpuset\n")
 				file = "cpuset.cpus"
 			} else {
-				writeCpuFixture(t, procSelfCgroup, "0::/system.slice/beszel-agent.service\n")
+				writeCpuFixture(t, procSelfCgroup, "0::/system.slice/safa-agent.service\n")
 				writeCpuFixture(t, cgroupMountinfo, "")
 			}
 			if tt.cpus != "" {
@@ -210,7 +210,7 @@ func TestContainerCpuCount(t *testing.T) {
 // ".lxc" leaf when started from an attached shell); the mount root still
 // accounts for the whole guest and must win.
 func TestReadCgroupV2PrefersContainerRoot(t *testing.T) {
-	for _, rel := range []string{"system.slice/beszel-agent.service", ".lxc"} {
+	for _, rel := range []string{"system.slice/safa-agent.service", ".lxc"} {
 		t.Run(rel, func(t *testing.T) {
 			swapCpuContainerSeams(t)
 			writeCpuFixture(t, procSelfCgroup, "0::/"+rel+"\n")
@@ -228,12 +228,12 @@ func TestReadCgroupV2PrefersContainerRoot(t *testing.T) {
 // Same for v1: the cpuacct mount root covers the agent's sibling services.
 func TestReadCgroupV1PrefersContainerRoot(t *testing.T) {
 	swapCpuContainerSeams(t)
-	writeCpuFixture(t, procSelfCgroup, "3:cpu,cpuacct:/system.slice/beszel-agent.service\n")
+	writeCpuFixture(t, procSelfCgroup, "3:cpu,cpuacct:/system.slice/safa-agent.service\n")
 	v1 := filepath.Join(t.TempDir(), "cpu,cpuacct")
 	writeCpuFixture(t, cgroupMountinfo,
 		"30 25 0:26 / "+v1+" rw,nosuid,nodev,noexec,relatime - cgroup cgroup rw,cpu,cpuacct\n")
 	writeCpuFixture(t, filepath.Join(v1, "cpuacct.usage"), "9000000\n")
-	writeCpuFixture(t, filepath.Join(v1, "system.slice/beszel-agent.service/cpuacct.usage"), "5000\n")
+	writeCpuFixture(t, filepath.Join(v1, "system.slice/safa-agent.service/cpuacct.usage"), "5000\n")
 
 	s, ok := readContainerCpuSample()
 	require.True(t, ok)
@@ -367,7 +367,7 @@ func TestContainerCpuMetricsFallbacks(t *testing.T) {
 
 func TestContainerCpuMetricsExplicitOptIn(t *testing.T) {
 	swapCpuContainerSeams(t)
-	writeCpuFixture(t, procSelfCgroup, "0::/system.slice/beszel-agent.service\n")
+	writeCpuFixture(t, procSelfCgroup, "0::/system.slice/safa-agent.service\n")
 	writeCpuFixture(t, cgroupMountinfo, "")
 	writeCpuFixture(t, filepath.Join(cgroupRoot, "cpu.stat"), "usage_usec 1000000\n")
 	cpuNumCPU = func() int { return 4 }
@@ -427,8 +427,8 @@ func TestInitializeCpuDetectsLxc(t *testing.T) {
 
 func TestNewAgentInitializesCgroupCpuFromEnv(t *testing.T) {
 	swapCpuContainerSeams(t)
-	t.Setenv("BESZEL_AGENT_USE_CGROUP", "true")
-	writeCpuFixture(t, procSelfCgroup, "0::/system.slice/beszel-agent.service\n")
+	t.Setenv("SAFA_AGENT_USE_CGROUP", "true")
+	writeCpuFixture(t, procSelfCgroup, "0::/system.slice/safa-agent.service\n")
 	writeCpuFixture(t, cgroupMountinfo, "")
 	writeCpuFixture(t, filepath.Join(cgroupRoot, "cpu.stat"), "usage_usec 1000000\n")
 	cpuNumCPU = func() int { return 4 }
@@ -440,7 +440,7 @@ func TestNewAgentInitializesCgroupCpuFromEnv(t *testing.T) {
 	assert.EqualValues(t, 1000000, lastCgroupCpuSamples[60000].usageUsec)
 
 	// Changing the environment later must not change this agent's CPU source.
-	t.Setenv("BESZEL_AGENT_USE_CGROUP", "false")
+	t.Setenv("SAFA_AGENT_USE_CGROUP", "false")
 	advance(time.Second)
 	writeCpuFixture(t, filepath.Join(cgroupRoot, "cpu.stat"), "usage_usec 3000000\n")
 	m, err := getCpuMetrics(60000, a.forceUseCgroup)

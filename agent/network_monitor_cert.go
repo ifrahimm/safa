@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 )
 
 // certCheckInterval is how often a certificate is re-read, so renewals show up

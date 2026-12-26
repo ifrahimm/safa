@@ -17,7 +17,7 @@ import (
 
 func TestHealth(t *testing.T) {
 	// Override healthFiles to use a temporary directory for this test.
-	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "beszel_health_test"))[0]
+	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "safa_health_test"))[0]
 
 	t.Run("check with no health file", func(t *testing.T) {
 		err := Check()
@@ -65,7 +65,7 @@ func TestHealth(t *testing.T) {
 // The health file path is shared by every agent on the host, so a second removal must not be
 // reported as a failure: it reaches the caller as the error returned by Agent.Start.
 func TestCleanUpIsIdempotent(t *testing.T) {
-	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "beszel_health"))[0]
+	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "safa_health"))[0]
 
 	require.NoError(t, Update())
 	require.FileExists(t, healthFile)
@@ -79,7 +79,7 @@ func TestCleanUpIsIdempotent(t *testing.T) {
 // the sticky /dev/shm another user's file fails with EPERM. Neither may fail the shutdown.
 func TestCleanUpSkipsCandidatesItDidNotWrite(t *testing.T) {
 	dir := t.TempDir()
-	ours := filepath.Join(dir, "beszel_health")
+	ours := filepath.Join(dir, "safa_health")
 	// A non-empty directory stands in for a candidate that cannot be removed: os.Remove fails on it
 	// on every platform and regardless of privileges.
 	unremovable := filepath.Join(dir, "unremovable")
@@ -95,8 +95,8 @@ func TestCleanUpSkipsCandidatesItDidNotWrite(t *testing.T) {
 // The file in another location may belong to another agent on the host, so CleanUp leaves it.
 func TestCleanUpLeavesOtherAgentsFile(t *testing.T) {
 	dir := t.TempDir()
-	ours := filepath.Join(dir, "shm_beszel_health")
-	other := filepath.Join(dir, "tmp_beszel_health")
+	ours := filepath.Join(dir, "shm_safa_health")
+	other := filepath.Join(dir, "tmp_safa_health")
 	useHealthFiles(t, ours, other)
 	require.NoError(t, os.WriteFile(other, nil, 0o644))
 
@@ -111,8 +111,8 @@ func TestCleanUpLeavesOtherAgentsFile(t *testing.T) {
 func TestCleanUpRemovesEveryFileItWrote(t *testing.T) {
 	dir := t.TempDir()
 	preferredDir := filepath.Join(dir, "shm")
-	preferred := filepath.Join(preferredDir, "beszel_health")
-	fallback := filepath.Join(dir, "beszel_health")
+	preferred := filepath.Join(preferredDir, "safa_health")
+	fallback := filepath.Join(dir, "safa_health")
 	useHealthFiles(t, preferred, fallback)
 
 	require.NoError(t, Update())
@@ -141,13 +141,13 @@ func TestGetHealthFilePathsDoesNotWrite(t *testing.T) {
 	shmDir := t.TempDir()
 	paths := getHealthFilePaths(shmDir)
 	if runtime.GOOS == "linux" {
-		assert.Equal(t, filepath.Join(shmDir, "beszel_health"), paths[0])
+		assert.Equal(t, filepath.Join(shmDir, "safa_health"), paths[0])
 	}
-	assert.NoFileExists(t, filepath.Join(shmDir, "beszel_health"))
+	assert.NoFileExists(t, filepath.Join(shmDir, "safa_health"))
 }
 
 func TestCheckDoesNotTouchHealthFile(t *testing.T) {
-	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "beszel_health"))[0]
+	healthFile := useHealthFiles(t, filepath.Join(t.TempDir(), "safa_health"))[0]
 	require.NoError(t, Update())
 	stale := time.Now().Add(-2 * time.Minute)
 	require.NoError(t, os.Chtimes(healthFile, stale, stale))
@@ -165,8 +165,8 @@ func TestCheckDoesNotTouchHealthFile(t *testing.T) {
 // Check finds the file there.
 func TestHealthFileFallback(t *testing.T) {
 	dir := t.TempDir()
-	unwritable := filepath.Join(dir, "missing-dir", "beszel_health")
-	fallback := filepath.Join(dir, "beszel_health")
+	unwritable := filepath.Join(dir, "missing-dir", "safa_health")
+	fallback := filepath.Join(dir, "safa_health")
 	useHealthFiles(t, unwritable, fallback)
 
 	require.NoError(t, Update())
@@ -179,8 +179,8 @@ func TestHealthFileFallback(t *testing.T) {
 // hide the one the running agent keeps fresh.
 func TestCheckIgnoresStaleFileInOtherLocation(t *testing.T) {
 	dir := t.TempDir()
-	stalePath := filepath.Join(dir, "shm_beszel_health")
-	freshPath := filepath.Join(dir, "tmp_beszel_health")
+	stalePath := filepath.Join(dir, "shm_safa_health")
+	freshPath := filepath.Join(dir, "tmp_safa_health")
 	useHealthFiles(t, stalePath, freshPath)
 
 	require.NoError(t, os.WriteFile(stalePath, nil, 0o644))

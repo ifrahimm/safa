@@ -73,6 +73,6 @@ func assertSmartctlMissingLogged(t *testing.T, logs, collectingAttr string) {
 	t.Helper()
 	assert.Equal(t, 1, strings.Count(logs, "smartctl not found"), "logged exactly once")
 	assert.Contains(t, logs, "level=INFO")
-	assert.Contains(t, logs, "beszel-agent:alpine")
+	assert.Contains(t, logs, "safa-agent:alpine")
 	assert.Contains(t, logs, collectingAttr)
 }

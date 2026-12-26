@@ -2,7 +2,7 @@
 
 package agent
 
-import "github.com/henrygd/beszel/internal/entities/system"
+import "github.com/ifrahimm/safa/internal/entities/system"
 
 // swapTracker is only implemented on Linux.
 type swapTracker struct{}

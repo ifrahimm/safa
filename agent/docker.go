@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/agent/deltatracker"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/agent/deltatracker"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/blang/semver"
 )
@@ -684,7 +684,7 @@ func (dm *dockerManager) updateContainerStats(ctr *container.ApiInfo, cacheTimeM
 	// Podman reports system_cpu_usage from cgroup cpu.stat (not /proc/stat), so it reflects
 	// only cgroup-tracked activity rather than total host capacity. Use a time-based method
 	// instead so the result is comparable to host CPU utilization. See:
-	// https://github.com/henrygd/beszel/issues/2049
+	// https://github.com/ifrahimm/safa/issues/2049
 	var cpuPct float64
 	if dm.isWindows {
 		prevRead := dm.lastCpuReadTime[cacheTimeMs][ctr.IdShort]
@@ -699,7 +699,7 @@ func (dm *dockerManager) updateContainerStats(ctr *container.ApiInfo, cacheTimeM
 	// Calculate memory usage
 	usedMemory, err := calculateMemoryUsage(res, dm.isWindows)
 	if err != nil {
-		return fmt.Errorf("%s - %w - see https://github.com/henrygd/beszel/issues/144", name, err)
+		return fmt.Errorf("%s - %w - see https://github.com/ifrahimm/safa/issues/144", name, err)
 	}
 
 	// Store current CPU stats for next calculation
@@ -920,7 +920,7 @@ func (dm *dockerManager) applyDockerVersionInfo(serverHeader string, versionInfo
 	if dockerVersion, err := semver.Parse(versionInfo.Version); err == nil && dockerVersion.Major > 24 {
 		dm.goodDockerVersion = true
 	} else {
-		slog.Info(fmt.Sprintf("Docker %s is outdated. Upgrade if possible. See https://github.com/henrygd/beszel/issues/58", versionInfo.Version))
+		slog.Info(fmt.Sprintf("Docker %s is outdated. Upgrade if possible. See https://github.com/ifrahimm/safa/issues/58", versionInfo.Version))
 	}
 }
 

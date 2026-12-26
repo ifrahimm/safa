@@ -2,7 +2,7 @@
 // Context Protocol (MCP).
 //
 // The server is mounted on the /mcp route (streamable HTTP transport) when the
-// BESZEL_HUB_MCP env var is set to "true". MCP clients must send a user API
+// SAFA_HUB_MCP env var is set to "true". MCP clients must send a user API
 // key (created in Settings > API Keys) in the Authorization header. Only
 // read-only tools are exposed.
 package mcp
@@ -17,13 +17,13 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 // RegisterRoutes registers the /mcp route if MCP is enabled with the
-// BESZEL_HUB_MCP=true env var.
+// SAFA_HUB_MCP=true env var.
 func RegisterRoutes(app core.App, se *core.ServeEvent) error {
 	if enabled, _ := utils.GetEnv("MCP"); enabled != "true" {
 		return nil
@@ -78,7 +78,7 @@ func requireAuth(e *core.RequestEvent) error {
 	// parameter, as OAuth is not supported.
 	const usage = " and send it in the Authorization header as \"Bearer <key>\"."
 	msg := "Missing API key. Create one in " + settingsPage + usage
-	challenge := `Bearer realm="beszel"`
+	challenge := `Bearer realm="safa"`
 	if e.Request.Header.Get("Authorization") != "" {
 		msg = "Invalid, expired or revoked API key. Create a new one in " + settingsPage + usage
 		challenge += `, error="invalid_token", error_description="` + strings.ReplaceAll(msg, `"`, `'`) + `"`
@@ -90,10 +90,10 @@ func requireAuth(e *core.RequestEvent) error {
 // newServer creates an MCP server with the hub's read-only tools.
 func newServer(app core.App) *mcpsdk.Server {
 	server := mcpsdk.NewServer(&mcpsdk.Implementation{
-		Name:    "beszel",
-		Version: beszel.Version,
+		Name:    "safa",
+		Version: safa.Version,
 	}, &mcpsdk.ServerOptions{
-		Instructions: "Beszel is a lightweight server monitoring hub. " +
+		Instructions: "Safa is a lightweight server monitoring hub. " +
 			"Use list_systems to see monitored systems and their current usage (including battery and Wi-Fi signal), " +
 			"get_system for hardware details and current sensors, get_system_stats " +
 			"for historical metrics, get_container_stats for historical container usage " +

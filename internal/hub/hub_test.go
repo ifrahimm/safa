@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +19,7 @@ import (
 )
 
 func TestMakeLink(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 
 	tests := []struct {
 		name     string
@@ -109,7 +109,7 @@ func TestMakeLink(t *testing.T) {
 }
 
 func TestGetSSHKey(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 
 	// Test Case 1: Key generation (no existing key)
 	t.Run("KeyGeneration", func(t *testing.T) {
@@ -251,7 +251,7 @@ func TestGetSSHKey(t *testing.T) {
 }
 
 // runConcurrentGetSSHKey calls GetSSHKey from many goroutines at once and returns the public key text of each signer.
-func runConcurrentGetSSHKey(t *testing.T, hub *beszelTests.TestHub, dir string, n int) []string {
+func runConcurrentGetSSHKey(t *testing.T, hub *safaTests.TestHub, dir string, n int) []string {
 	t.Helper()
 	keys := make([]string, n)
 	errs := make([]error, n)
@@ -278,7 +278,7 @@ func runConcurrentGetSSHKey(t *testing.T, hub *beszelTests.TestHub, dir string, 
 }
 
 func TestGetSSHKeyConcurrentExistingKey(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 	dir := t.TempDir()
 
@@ -299,7 +299,7 @@ func TestGetSSHKeyConcurrentExistingKey(t *testing.T) {
 }
 
 func TestGetSSHKeyConcurrentNewKey(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 	dir := t.TempDir()
 
@@ -321,7 +321,7 @@ func TestGetSSHKeyConcurrentNewKey(t *testing.T) {
 }
 
 func TestGetSSHKeyRetriesAfterReadError(t *testing.T) {
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 	dir := t.TempDir()
 	keyPath := filepath.Join(dir, "id_ed25519")
@@ -343,7 +343,7 @@ func TestGetSSHKeyRetriesAfterReadError(t *testing.T) {
 
 func TestAppUrl(t *testing.T) {
 	t.Run("no APP_URL does't change app url", func(t *testing.T) {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		settings := hub.Settings()
@@ -351,7 +351,7 @@ func TestAppUrl(t *testing.T) {
 	})
 	t.Run("APP_URL changes app url", func(t *testing.T) {
 		t.Setenv("APP_URL", "http://example.com/app")
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		settings := hub.Settings()

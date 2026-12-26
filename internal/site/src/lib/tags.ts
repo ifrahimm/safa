@@ -157,7 +157,7 @@ export function replaceTag(tags: string[], from: string | null, to: string | nul
 	return next
 }
 
-const tagFilterKey = "besz-tagFilter"
+const tagFilterKey = "safa-tagFilter"
 
 /** Tags the systems table is filtered by (systems with any of them are shown) */
 export const $tagFilter = atom<string[]>(JSON.parse(globalThis.localStorage?.getItem(tagFilterKey) ?? "[]"))
@@ -177,7 +177,7 @@ export function toggleTagFilter(tag: string) {
 /** Grouping value of systems without tags, when the systems table is grouped by tag (tags can't be empty) */
 export const UNTAGGED = ""
 
-const collapsedTagGroupsKey = "besz-collapsedTagGroups"
+const collapsedTagGroupsKey = "safa-collapsedTagGroups"
 
 /** Tag groups collapsed in the systems table, by tagKey, kept between visits */
 export const $collapsedTagGroups = atom<string[]>(

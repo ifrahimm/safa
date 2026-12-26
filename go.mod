@@ -1,4 +1,4 @@
-module github.com/henrygd/beszel
+module github.com/ifrahimm/safa
 
 go 1.27.3
 

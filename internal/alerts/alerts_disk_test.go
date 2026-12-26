@@ -8,8 +8,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/system"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
@@ -20,15 +20,15 @@ import (
 // TestDiskAlertExtraFsMultiMinute tests that multi-minute disk alerts correctly use
 // historical per-minute values for extra (non-root) filesystems, not the current live snapshot.
 func TestDiskAlertExtraFsMultiMinute(t *testing.T) {
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 	defer hub.Cleanup()
 
-	systems, err := beszelTests.CreateSystems(hub, 1, user.Id, "paused")
+	systems, err := safaTests.CreateSystems(hub, 1, user.Id, "paused")
 	require.NoError(t, err)
 	systemRecord := systems[0]
 
 	// Disk alert: threshold 80%, min=2 (requires historical averaging)
-	diskAlert, err := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	diskAlert, err := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name":   "Disk",
 		"system": systemRecord.Id,
 		"user":   user.Id,
@@ -62,7 +62,7 @@ func TestDiskAlertExtraFsMultiMinute(t *testing.T) {
 		statsJSON, _ := json.Marshal(stats)
 
 		recordTime := now.Add(offset)
-		record, err := beszelTests.CreateRecord(hub, "system_stats", map[string]any{
+		record, err := safaTests.CreateRecord(hub, "system_stats", map[string]any{
 			"system": systemRecord.Id,
 			"type":   "1m",
 			"stats":  string(statsJSON),
@@ -116,7 +116,7 @@ func TestDiskAlertExtraFsMultiMinute(t *testing.T) {
 		statsJSON, _ := json.Marshal(stats)
 
 		recordTime := newNow.Add(offset)
-		record, err := beszelTests.CreateRecord(hub, "system_stats", map[string]any{
+		record, err := safaTests.CreateRecord(hub, "system_stats", map[string]any{
 			"system": systemRecord.Id,
 			"type":   "1m",
 			"stats":  string(statsJSON),

@@ -52,7 +52,7 @@ function readSetting<T>(key: keyof UserSettings): T | undefined {
 		return value as T
 	}
 	try {
-		return JSON.parse(localStorage.getItem(`besz-${key}`) || "null") ?? undefined
+		return JSON.parse(localStorage.getItem(`safa-${key}`) || "null") ?? undefined
 	} catch {
 		return undefined
 	}
@@ -60,7 +60,7 @@ function readSetting<T>(key: keyof UserSettings): T | undefined {
 
 function saveSetting(key: SortSettingsKey | ColsSettingsKey, value: SortingState | VisibilityState) {
 	try {
-		localStorage.setItem(`besz-${key}`, JSON.stringify(value))
+		localStorage.setItem(`safa-${key}`, JSON.stringify(value))
 	} catch {}
 	$userSettings.setKey(key, value as never)
 	queueUserSettings({ [key]: value })

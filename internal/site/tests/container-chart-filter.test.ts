@@ -19,7 +19,7 @@ mock.module("@lingui/core/macro", () => ({
 const { useContainerDataPoints } = await import("../src/components/charts/hooks")
 const { $containerFilter, $containerStackFilter, $containerStacks } = await import("../src/lib/stores")
 
-const chartConfig = { beszel: { color: "red" }, caddy: { color: "green" }, postgres: { color: "blue" } }
+const chartConfig = { safa: { color: "red" }, caddy: { color: "green" }, postgres: { color: "blue" } }
 
 function getDataPoints(filterStore?: typeof $containerFilter) {
 	let result: ReturnType<typeof useContainerDataPoints> | undefined
@@ -43,14 +43,14 @@ describe("useContainerDataPoints", () => {
 
 	test("includes every container without a filter", () => {
 		const result = getDataPoints()
-		expect(labels(result)).toEqual(["beszel", "caddy", "postgres"])
+		expect(labels(result)).toEqual(["safa", "caddy", "postgres"])
 		expect(result.filteredKeys.size).toBe(0)
 	})
 
 	test("leaves out containers that don't match the text filter", () => {
-		$containerFilter.set("besz cad")
+		$containerFilter.set("safa cad")
 		const result = getDataPoints()
-		expect(labels(result)).toEqual(["beszel", "caddy"])
+		expect(labels(result)).toEqual(["safa", "caddy"])
 		expect(result.dataPoints.every((point) => point.opacity === 0.4)).toBe(true)
 		expect([...result.filteredKeys]).toEqual(["postgres"])
 	})
@@ -63,7 +63,7 @@ describe("useContainerDataPoints", () => {
 	test("dims every container when nothing matches", () => {
 		$containerFilter.set("missing")
 		const result = getDataPoints()
-		expect(labels(result)).toEqual(["beszel", "caddy", "postgres"])
+		expect(labels(result)).toEqual(["safa", "caddy", "postgres"])
 		expect(result.dataPoints.every((point) => point.opacity === 0.05)).toBe(true)
 		expect(result.filteredKeys.size).toBe(3)
 	})

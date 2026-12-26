@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/fxamacker/cbor/v2"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 func TestSkipFromEnv(t *testing.T) {
@@ -13,7 +13,7 @@ func TestSkipFromEnv(t *testing.T) {
 		want       bool
 	}{
 		{"SKIP_WIFI", "true", true},
-		{"BESZEL_AGENT_SKIP_WIFI", "true", true},
+		{"SAFA_AGENT_SKIP_WIFI", "true", true},
 		{"SKIP_WIFI", "false", false},
 		{"SKIP_WIFI", "", false},
 	} {

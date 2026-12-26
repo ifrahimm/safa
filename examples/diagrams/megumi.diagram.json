@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "zone-megumi",
+      "kind": "zone",
+      "position": {
+        "x": 360,
+        "y": 0
+      },
+      "size": {
+        "width": 1000,
+        "height": 1144
+      },
+      "data": {
+        "label": "Megumi",
+        "color": "violet"
+      }
+    },
+    {
+      "id": "user",
+      "kind": "node",
+      "position": {
+        "x": 0,
+        "y": 530
+      },
+      "data": {
+        "label": "User",
+        "type": "external",
+        "icon": "user"
+      }
+    },
+    {
+      "id": "megumi-host",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 180
+      },
+      "data": {
+        "label": "Megumi",
+        "type": "system",
+        "sublabel": "100.64.0.3 · Arch Linux",
+        "icon": "server",
+        "binding": {
+          "kind": "system",
+          "systemId": "xxajhzat7jp2fgc"
+        }
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "tailscale",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 740
+      },
+      "data": {
+        "label": "Tailscale",
+        "type": "security",
+        "sublabel": "100.64.0.3 · Tailnet",
+        "icon": "shield"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "desktop",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 600
+      },
+      "data": {
+        "label": "DesktopApp",
+        "type": "frontend",
+        "sublabel": "Electron",
+        "icon": "monitor"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "terminal",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 460
+      },
+      "data": {
+        "label": "Terminal",
+        "type": "frontend",
+        "sublabel": "CLI · TUI",
+        "icon": "terminal"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "webui",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 320
+      },
+      "data": {
+        "label": "WebUI",
+        "type": "frontend",
+        "sublabel": "Browser",
+        "icon": "globe"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "opencode",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 530
+      },
+      "data": {
+        "label": "OpenCode",
+        "type": "backend",
+        "sublabel": "v2.6.7 · :49374",
+        "icon": "cpu"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "browse",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 1020
+      },
+      "data": {
+        "label": "BrowseMCP",
+        "type": "backend",
+        "sublabel": "127.0.0.1:19988",
+        "icon": "plug"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "hex",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 880
+      },
+      "data": {
+        "label": "HexMCP",
+        "type": "backend",
+        "sublabel": "127.0.0.1:38827",
+        "icon": "plug"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "github",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 740
+      },
+      "data": {
+        "label": "GitHubMCP",
+        "type": "external",
+        "sublabel": "Remote · Bearer Token",
+        "icon": "cloud"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "model",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 600
+      },
+      "data": {
+        "label": "ModelProvider",
+        "type": "cloud",
+        "sublabel": "OpenCode Go",
+        "icon": "cloud"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "pty",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 460
+      },
+      "data": {
+        "label": "PTYDaemon",
+        "type": "backend",
+        "sublabel": "opencode-pty 0.6.0",
+        "icon": "terminal"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "workspace",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 320
+      },
+      "data": {
+        "label": "Workspace",
+        "type": "backend",
+        "sublabel": "Shell · Files",
+        "icon": "folder"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "extensions",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 180
+      },
+      "data": {
+        "label": "Extensions",
+        "type": "backend",
+        "sublabel": "Agents · Commands · Skills · Plugins",
+        "icon": "layers"
+      },
+      "parentId": "zone-megumi"
+    },
+    {
+      "id": "sessions",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 40
+      },
+      "data": {
+        "label": "SessionStore",
+        "type": "database",
+        "sublabel": "SQLite · opencode.db",
+        "icon": "database"
+      },
+      "parentId": "zone-megumi"
+    }
+  ],
+  "edges": [
+    {
+      "id": "user-tailscale",
+      "source": "user",
+      "target": "tailscale",
+      "style": "emphasis",
+      "label": "Tailnet"
+    },
+    {
+      "id": "user-desktop",
+      "source": "user",
+      "target": "desktop",
+      "style": "default",
+      "label": "Desktop"
+    },
+    {
+      "id": "user-terminal",
+      "source": "user",
+      "target": "terminal",
+      "style": "default",
+      "label": "CLI"
+    },
+    {
+      "id": "user-webui",
+      "source": "user",
+      "target": "webui",
+      "style": "default",
+      "label": "WebUI"
+    },
+    {
+      "id": "tailscale-opencode",
+      "source": "tailscale",
+      "target": "opencode",
+      "style": "emphasis",
+      "label": "HTTP :49374"
+    },
+    {
+      "id": "desktop-opencode",
+      "source": "desktop",
+      "target": "opencode",
+      "style": "default",
+      "label": "LocalAPI"
+    },
+    {
+      "id": "terminal-opencode",
+      "source": "terminal",
+      "target": "opencode",
+      "style": "default",
+      "label": "CLI"
+    },
+    {
+      "id": "webui-opencode",
+      "source": "webui",
+      "target": "opencode",
+      "style": "default",
+      "label": "Browser"
+    },
+    {
+      "id": "opencode-browse",
+      "source": "opencode",
+      "target": "browse",
+      "style": "default",
+      "label": "MCP"
+    },
+    {
+      "id": "opencode-hex",
+      "source": "opencode",
+      "target": "hex",
+      "style": "default",
+      "label": "MCP"
+    },
+    {
+      "id": "opencode-github",
+      "source": "opencode",
+      "target": "github",
+      "style": "dashed",
+      "label": "HTTPS"
+    },
+    {
+      "id": "opencode-model",
+      "source": "opencode",
+      "target": "model",
+      "style": "default",
+      "label": "Inference"
+    },
+    {
+      "id": "opencode-pty",
+      "source": "opencode",
+      "target": "pty",
+      "style": "default",
+      "label": "Terminals"
+    },
+    {
+      "id": "opencode-workspace",
+      "source": "opencode",
+      "target": "workspace",
+      "style": "default",
+      "label": "Shell · Files"
+    },
+    {
+      "id": "opencode-extensions",
+      "source": "opencode",
+      "target": "extensions",
+      "style": "default",
+      "label": "Loads"
+    },
+    {
+      "id": "opencode-sessions",
+      "source": "opencode",
+      "target": "sessions",
+      "style": "default",
+      "label": "ReadWrite"
+    }
+  ]
+}

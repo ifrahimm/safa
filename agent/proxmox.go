@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/agent/pve"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/agent/pve"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
 )
 
 const (

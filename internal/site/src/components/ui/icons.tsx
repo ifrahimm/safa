@@ -50,7 +50,7 @@ export function FreeBsdIcon(props: SVGProps<SVGSVGElement>) {
 	)
 }
 
-// Pufferfish line icon for OpenBSD, drawn for Beszel in the lucide style (stroke based, 24x24)
+// Pufferfish line icon for OpenBSD, drawn for Safa in the lucide style (stroke based, 24x24)
 export function OpenBsdIcon(props: SVGProps<SVGSVGElement>) {
 	return (
 		<svg

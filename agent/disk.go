@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/shirou/gopsutil/v4/disk"
 )
@@ -451,7 +451,7 @@ func (a *Agent) initializeDiskInfo() {
 	a.initializeDiskIoStats(diskIoCounters)
 }
 
-// Removes extra filesystems that mirror root usage (https://github.com/henrygd/beszel/issues/1428).
+// Removes extra filesystems that mirror root usage (https://github.com/ifrahimm/safa/issues/1428).
 func (a *Agent) pruneDuplicateRootExtraFilesystems() {
 	var rootMountpoint string
 	for _, stats := range a.fsStats {

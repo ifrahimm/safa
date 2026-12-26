@@ -10,22 +10,22 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbTests "ganigeorgiev.com/pocketbase/pocketbase/tests"
-	"github.com/henrygd/beszel/internal/alerts"
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/alerts"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // certAlertSetup creates a 30 day certificate alert and an HTTPS monitor without certificate info.
-func certAlertSetup(t *testing.T) (*beszelTests.TestHub, *core.Record, *core.Record, *core.Record) {
+func certAlertSetup(t *testing.T) (*safaTests.TestHub, *core.Record, *core.Record, *core.Record) {
 	t.Helper()
 	hub, system, alert := systemdTestSetup(t, false)
 	t.Cleanup(hub.Cleanup)
 	alert.Set("name", "NetworkMonitorCert")
 	alert.Set("value", 30)
 	require.NoError(t, hub.Save(alert))
-	m, err := beszelTests.CreateRecord(hub, "network_monitors", map[string]any{
+	m, err := safaTests.CreateRecord(hub, "network_monitors", map[string]any{
 		"system": system.Id, "target": "https://example.com", "protocol": "http", "interval": 60, "enabled": true,
 	})
 	require.NoError(t, err)
@@ -42,7 +42,7 @@ func certExpiringIn(days int) *monitor.CertInfo {
 	return &monitor.CertInfo{Expires: time.Now().Add(time.Duration(days)*24*time.Hour + time.Hour).UnixMilli()}
 }
 
-func setMonitorCert(t *testing.T, hub *beszelTests.TestHub, m *core.Record, cert *monitor.CertInfo) {
+func setMonitorCert(t *testing.T, hub *safaTests.TestHub, m *core.Record, cert *monitor.CertInfo) {
 	t.Helper()
 	m.Set("certInfo", cert)
 	require.NoError(t, hub.Save(m))
@@ -143,7 +143,7 @@ func TestNetworkMonitorCertAlertIgnoresMonitorsWithoutCert(t *testing.T) {
 	hub, system, alert, _ := certAlertSetup(t)
 	alert.Set("value", 365)
 	require.NoError(t, hub.Save(alert))
-	_, err := beszelTests.CreateRecord(hub, "network_monitors", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "network_monitors", map[string]any{
 		"system": system.Id, "target": "gateway.example.com", "protocol": "icmp", "interval": 60, "enabled": true,
 	})
 	require.NoError(t, err)
@@ -196,7 +196,7 @@ func TestNetworkMonitorCertAlertSteadyStateNoDatabaseWork(t *testing.T) {
 
 func TestNetworkMonitorCertAlertIndependentOfLossAlert(t *testing.T) {
 	hub, system, certAlert, m := certAlertSetup(t)
-	lossAlert, err := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	lossAlert, err := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name": "NetworkMonitorLoss", "system": system.Id, "user": certAlert.GetString("user"), "value": 5,
 	})
 	require.NoError(t, err)
@@ -264,15 +264,15 @@ func TestNetworkMonitorCertAlertAPI(t *testing.T) {
 		{name: "too large threshold", value: 366, status: 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			hub, user := beszelTests.GetHubWithUser(t)
+			hub, user := safaTests.GetHubWithUser(t)
 			defer hub.Cleanup()
-			systems, err := beszelTests.CreateSystems(hub, 1, user.Id, "paused")
+			systems, err := safaTests.CreateSystems(hub, 1, user.Id, "paused")
 			require.NoError(t, err)
 			token, err := user.NewAuthToken()
 			require.NoError(t, err)
 			for _, direct := range []bool{false, true} {
 				body := map[string]any{"name": "NetworkMonitorCert", "value": tc.value, "min": 10, "systems": []string{systems[0].Id}, "overwrite": true}
-				url := "/api/beszel/user-alerts"
+				url := "/api/safa/user-alerts"
 				if direct {
 					url = "/api/collections/alerts/records"
 					body["system"], body["user"] = systems[0].Id, user.Id
@@ -289,7 +289,7 @@ func TestNetworkMonitorCertAlertAPI(t *testing.T) {
 						content = `"success":true`
 					}
 				}
-				scenario := beszelTests.ApiScenario{
+				scenario := safaTests.ApiScenario{
 					Name: tc.name, Method: "POST", URL: url, Body: jsonReader(body),
 					Headers: map[string]string{"Authorization": token}, ExpectedStatus: tc.status, ExpectedContent: []string{content},
 					TestAppFactory: func(testing.TB) *pbTests.TestApp { return hub.TestApp },

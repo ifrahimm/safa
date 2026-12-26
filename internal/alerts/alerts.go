@@ -11,7 +11,7 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/mailer"
-	"github.com/henrygd/beszel/internal/email"
+	"github.com/ifrahimm/safa/internal/email"
 	"github.com/nicholas-fedor/shoutrrr"
 )
 

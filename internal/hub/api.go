@@ -19,14 +19,14 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/blang/semver"
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/alerts"
-	"github.com/henrygd/beszel/internal/ghupdate"
-	"github.com/henrygd/beszel/internal/hub/config"
-	"github.com/henrygd/beszel/internal/hub/mcp"
-	"github.com/henrygd/beszel/internal/hub/systems"
-	"github.com/henrygd/beszel/internal/hub/transport"
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/alerts"
+	"github.com/ifrahimm/safa/internal/ghupdate"
+	"github.com/ifrahimm/safa/internal/hub/config"
+	"github.com/ifrahimm/safa/internal/hub/mcp"
+	"github.com/ifrahimm/safa/internal/hub/systems"
+	"github.com/ifrahimm/safa/internal/hub/transport"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 )
 
 // UpdateInfo holds information about the latest update check
@@ -173,10 +173,10 @@ func isTrustedProxy(prefixes []netip.Prefix, remoteAddr string) bool {
 // registerApiRoutes registers custom API routes
 func (h *Hub) registerApiRoutes(se *core.ServeEvent) error {
 	// auth protected routes
-	apiAuth := se.Router.Group("/api/beszel")
+	apiAuth := se.Router.Group("/api/safa")
 	apiAuth.Bind(apis.RequireAuth())
 	// auth optional routes
-	apiNoAuth := se.Router.Group("/api/beszel")
+	apiNoAuth := se.Router.Group("/api/safa")
 
 	// create first user endpoint only needed if no users exist
 	if totalUsers, _ := se.App.CountRecords("users"); totalUsers == 0 {
@@ -251,7 +251,7 @@ func (h *Hub) getInfo(e *core.RequestEvent) error {
 	h.sshKeyMu.Unlock()
 	info := infoResponse{
 		Key:     pubKey,
-		Version: beszel.Version,
+		Version: safa.Version,
 	}
 	if optIn, _ := utils.GetEnv("CHECK_UPDATES"); optIn == "true" {
 		info.CheckUpdate = true
@@ -269,7 +269,7 @@ func (info *UpdateInfo) getUpdate(e *core.RequestEvent) error {
 	if err != nil {
 		return err
 	}
-	currentVersion, err := semver.Parse(strings.TrimPrefix(beszel.Version, "v"))
+	currentVersion, err := semver.Parse(strings.TrimPrefix(safa.Version, "v"))
 	if err != nil {
 		return err
 	}
@@ -465,7 +465,7 @@ func (h *Hub) containerRequestHandler(e *core.RequestEvent, fetchFunc func(*syst
 	return e.JSON(http.StatusOK, map[string]string{responseKey: data})
 }
 
-// getContainerLogs handles GET /api/beszel/containers/logs requests
+// getContainerLogs handles GET /api/safa/containers/logs requests
 func (h *Hub) getContainerLogs(e *core.RequestEvent) error {
 	return h.containerRequestHandler(e, func(system *systems.System, containerID string) (string, error) {
 		return system.FetchContainerLogsFromAgent(containerID)
@@ -478,7 +478,7 @@ func (h *Hub) getContainerInfo(e *core.RequestEvent) error {
 	}, "info")
 }
 
-// getSystemdInfo handles GET /api/beszel/systemd/info requests
+// getSystemdInfo handles GET /api/safa/systemd/info requests
 func (h *Hub) getSystemdInfo(e *core.RequestEvent) error {
 	query := e.Request.URL.Query()
 	systemID := query.Get("system")
@@ -508,7 +508,7 @@ func (h *Hub) getSystemdInfo(e *core.RequestEvent) error {
 	return e.JSON(http.StatusOK, map[string]any{"details": details})
 }
 
-// getProxmoxGuest handles GET /api/beszel/proxmox/guest requests.
+// getProxmoxGuest handles GET /api/safa/proxmox/guest requests.
 func (h *Hub) getProxmoxGuest(e *core.RequestEvent) error {
 	query := e.Request.URL.Query()
 	systemID := query.Get("system")
@@ -537,7 +537,7 @@ func (h *Hub) getProxmoxGuest(e *core.RequestEvent) error {
 	return e.JSON(http.StatusOK, details)
 }
 
-// getSystemdLogs handles GET /api/beszel/systemd/logs requests.
+// getSystemdLogs handles GET /api/safa/systemd/logs requests.
 func (h *Hub) getSystemdLogs(e *core.RequestEvent) error {
 	query := e.Request.URL.Query()
 	systemID := query.Get("system")
@@ -581,7 +581,7 @@ func (h *Hub) getSystemdLogs(e *core.RequestEvent) error {
 	return e.JSON(http.StatusOK, map[string]string{"logs": logs})
 }
 
-// getPackageUpdates handles GET /api/beszel/package-updates requests
+// getPackageUpdates handles GET /api/safa/package-updates requests
 func (h *Hub) getPackageUpdates(e *core.RequestEvent) error {
 	systemID := e.Request.URL.Query().Get("system")
 	if systemID == "" {
@@ -598,7 +598,7 @@ func (h *Hub) getPackageUpdates(e *core.RequestEvent) error {
 	return e.JSON(http.StatusOK, updates)
 }
 
-// refreshSmartData handles POST /api/beszel/smart/refresh requests
+// refreshSmartData handles POST /api/safa/smart/refresh requests
 // Fetches fresh SMART data from the agent and updates the collection
 func (h *Hub) refreshSmartData(e *core.RequestEvent) error {
 	systemID := e.Request.URL.Query().Get("system")
@@ -618,7 +618,7 @@ func (h *Hub) refreshSmartData(e *core.RequestEvent) error {
 	return e.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
-// refreshZfsData handles POST /api/beszel/zfs/refresh requests
+// refreshZfsData handles POST /api/safa/zfs/refresh requests
 // Fetches fresh ZFS detail data from the agent and updates the collection
 func (h *Hub) refreshZfsData(e *core.RequestEvent) error {
 	systemID := e.Request.URL.Query().Get("system")

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/system"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/ssh"
 )
@@ -371,7 +371,7 @@ func TestSSHFallbackDialsAgentUnlessDisabled(t *testing.T) {
 	}{
 		{name: "enabled", wantDial: true},
 		{name: "disabled on hub", hubEnv: "DISABLE_SSH"},
-		{name: "disabled on hub with prefix", hubEnv: "BESZEL_HUB_DISABLE_SSH"},
+		{name: "disabled on hub with prefix", hubEnv: "SAFA_HUB_DISABLE_SSH"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.hubEnv != "" {

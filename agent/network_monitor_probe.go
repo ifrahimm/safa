@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 )
 
-const networkMonitorUserAgent = "Beszel-Agent/" + beszel.Version + " (+https://beszel.dev)"
+const networkMonitorUserAgent = "Safa-Agent/" + safa.Version + " (+https://github.com/ifrahimm/safa)"
 
 // monitorProbe performs one check. Errors are recorded as loss by the task runner.
 // Implementations must honor cancellation and bound their execution time.

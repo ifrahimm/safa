@@ -48,7 +48,7 @@ func requireSessionToken(e *core.RequestEvent) error {
 	return e.Next()
 }
 
-// createApiKey handles POST /api/beszel/api-keys. It returns a static,
+// createApiKey handles POST /api/safa/api-keys. It returns a static,
 // non-refreshable auth token for the current user with the requested duration
 // (in seconds), or effectively no expiration if noExpiry is set. The token has
 // the same permissions as the user. The response's expires is empty for keys
@@ -81,7 +81,7 @@ func createApiKey(e *core.RequestEvent) error {
 	})
 }
 
-// revokeApiKeys handles POST /api/beszel/api-keys/revoke. It rotates the
+// revokeApiKeys handles POST /api/safa/api-keys/revoke. It rotates the
 // user's token key, which invalidates every token issued to the user (API keys
 // and login sessions alike), and returns a fresh session token so the caller
 // stays logged in.

@@ -13,20 +13,20 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
-	"github.com/henrygd/beszel/internal/migrations"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
-	"github.com/henrygd/beszel/internal/users"
+	"github.com/ifrahimm/safa/internal/migrations"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
+	"github.com/ifrahimm/safa/internal/users"
 	"github.com/stretchr/testify/require"
 )
 
 func TestCreateFirstUserPasswordMaxLength(t *testing.T) {
-	newHub := func(t *testing.T) (*beszelTests.TestHub, func(string) (int, string)) {
-		h, err := beszelTests.NewTestHub(t.TempDir())
+	newHub := func(t *testing.T) (*safaTests.TestHub, func(string) (int, string)) {
+		h, err := safaTests.NewTestHub(t.TempDir())
 		require.NoError(t, err)
 		h.StartHub()
 		um := users.NewUserManager(h.App)
 		return h, func(password string) (int, string) {
-			req := httptest.NewRequest("POST", "/api/beszel/create-user",
+			req := httptest.NewRequest("POST", "/api/safa/create-user",
 				strings.NewReader(`{"email":"operator@example.com","password":"`+password+`"}`))
 			req.Header.Set("Content-Type", "application/json")
 			res := httptest.NewRecorder()
@@ -89,13 +89,13 @@ func (b *blockedBody) Read(p []byte) (int, error) {
 func TestCreateFirstUserAtomic(t *testing.T) {
 	for _, scenario := range []string{"parked body", "concurrent requests", "rollback"} {
 		t.Run(scenario, func(t *testing.T) {
-			h, err := beszelTests.NewTestHub(t.TempDir())
+			h, err := safaTests.NewTestHub(t.TempDir())
 			require.NoError(t, err)
 			defer h.Cleanup()
 			h.StartHub()
 			um := users.NewUserManager(h.App)
 			invoke := func(body io.Reader) int {
-				req := httptest.NewRequest("POST", "/api/beszel/create-user", body)
+				req := httptest.NewRequest("POST", "/api/safa/create-user", body)
 				req.Header.Set("Content-Type", "application/json")
 				res := httptest.NewRecorder()
 				if err := um.CreateFirstUser(&core.RequestEvent{App: h.App, Event: router.Event{Request: req, Response: res}}); err != nil {

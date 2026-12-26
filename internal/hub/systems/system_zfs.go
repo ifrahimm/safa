@@ -8,9 +8,9 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/entities/zfs"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/zfs"
 )
 
 var errIncompleteZfsData = errors.New("incomplete ZFS pool inventory")
@@ -21,7 +21,7 @@ type zfsFetchState struct {
 }
 
 func (sys *System) supportsZfsData() bool {
-	return sys.getAgentVersion().GTE(beszel.MinVersionZfsData)
+	return sys.getAgentVersion().GTE(safa.MinVersionZfsData)
 }
 
 // FetchAndSaveZfsPools fetches ZFS detail data from the agent and saves it to

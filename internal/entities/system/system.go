@@ -7,10 +7,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
-	"github.com/henrygd/beszel/internal/entities/systemd"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
 )
 
 // WiFi describes a currently connected station interface, or an access point

@@ -9,7 +9,7 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
@@ -25,7 +25,7 @@ func TestPasswordSignInIsRateLimited(t *testing.T) {
 	require.True(t, settings.RateLimits.Enabled)
 	require.Equal(t, []core.RateLimitRule{signInRule}, settings.RateLimits.Rules)
 
-	user, err := beszelTests.CreateUser(testHub, "signin@example.com", "password123")
+	user, err := safaTests.CreateUser(testHub, "signin@example.com", "password123")
 	require.NoError(t, err)
 	user.SetVerified(true)
 	require.NoError(t, testHub.Save(user))
@@ -92,7 +92,7 @@ func TestRequestLimitMigration(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			testHub, err := beszelTests.NewTestHub(t.TempDir())
+			testHub, err := safaTests.NewTestHub(t.TempDir())
 			require.NoError(t, err)
 			defer testHub.Cleanup()
 
@@ -113,7 +113,7 @@ func TestRequestLimitMigration(t *testing.T) {
 }
 
 func TestRequestLimitMigrationRunsOnce(t *testing.T) {
-	testHub, err := beszelTests.NewTestHub(t.TempDir())
+	testHub, err := safaTests.NewTestHub(t.TempDir())
 	require.NoError(t, err)
 	defer testHub.Cleanup()
 

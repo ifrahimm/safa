@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 )
 
 // PublicAppInfo defines the structure of the public app information that will be injected into the HTML
@@ -45,11 +45,11 @@ func isAppRoute(urlPath, basePath string) bool {
 	}
 	urlPath = strings.TrimSuffix(urlPath, "/")
 	switch urlPath {
-	case "", "/containers", "/smart", "/monitors", "/settings", "/proxmox", "/forgot-password", "/request-otp":
+	case "", "/containers", "/smart", "/monitors", "/settings", "/proxmox", "/map", "/diagrams", "/forgot-password", "/request-otp":
 		return true
 	}
-	// routes with a single required (/system/:id) or optional (/settings/:name?) param
-	for _, prefix := range [...]string{"/system/", "/settings/"} {
+	// routes with a single required (/system/:id) or optional (/settings/:name?, /diagrams/:id?) param
+	for _, prefix := range [...]string{"/system/", "/settings/", "/diagrams/"} {
 		if param, ok := strings.CutPrefix(urlPath, prefix); ok {
 			return param != "" && !strings.Contains(param, "/")
 		}
@@ -61,7 +61,7 @@ func getPublicAppInfo(hub *Hub) PublicAppInfo {
 	parsedURL, _ := url.Parse(hub.appURL)
 	info := PublicAppInfo{
 		BASE_PATH:   strings.TrimSuffix(parsedURL.Path, "/") + "/",
-		HUB_VERSION: beszel.Version,
+		HUB_VERSION: safa.Version,
 		HUB_URL:     hub.appURL,
 	}
 	if val, _ := utils.GetEnv("OAUTH_DISABLE_POPUP"); val == "true" {

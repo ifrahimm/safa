@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	monitorEntity "github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/records"
-	"github.com/henrygd/beszel/internal/tests"
+	monitorEntity "github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/records"
+	"github.com/ifrahimm/safa/internal/tests"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"github.com/stretchr/testify/assert"

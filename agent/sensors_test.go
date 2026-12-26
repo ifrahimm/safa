@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/shirou/gopsutil/v4/common"
 	"github.com/shirou/gopsutil/v4/sensors"
@@ -413,10 +413,10 @@ func TestNewSensorConfigWithEnv(t *testing.T) {
 
 func TestNewSensorConfig(t *testing.T) {
 	// Set test environment variables
-	t.Setenv("BESZEL_AGENT_PRIMARY_SENSOR", "test_primary")
-	t.Setenv("BESZEL_AGENT_SYS_SENSORS", "/test/path")
-	t.Setenv("BESZEL_AGENT_SENSORS", "test_sensor1,test_*,test_sensor3")
-	t.Setenv("BESZEL_AGENT_SENSORS_TIMEOUT", "7s")
+	t.Setenv("SAFA_AGENT_PRIMARY_SENSOR", "test_primary")
+	t.Setenv("SAFA_AGENT_SYS_SENSORS", "/test/path")
+	t.Setenv("SAFA_AGENT_SENSORS", "test_sensor1,test_*,test_sensor3")
+	t.Setenv("SAFA_AGENT_SENSORS_TIMEOUT", "7s")
 
 	agent := &Agent{}
 	result := agent.newSensorConfig()
@@ -484,9 +484,9 @@ func TestSensorFilterAllows(t *testing.T) {
 
 func TestNewSensorConfigFanSensors(t *testing.T) {
 	t.Setenv("SENSORS", "")
-	t.Setenv("BESZEL_AGENT_SENSORS", "")
+	t.Setenv("SAFA_AGENT_SENSORS", "")
 
-	t.Setenv("BESZEL_AGENT_FAN_SENSORS", "-gpio_fan_*")
+	t.Setenv("SAFA_AGENT_FAN_SENSORS", "-gpio_fan_*")
 	config := (&Agent{}).newSensorConfig()
 	assert.False(t, config.skipFans)
 	assert.True(t, config.fanSensors.isBlacklist)
@@ -496,7 +496,7 @@ func TestNewSensorConfigFanSensors(t *testing.T) {
 	assert.Empty(t, config.sensors.sensors)
 
 	// set but empty skips fan collection, like SENSORS
-	t.Setenv("BESZEL_AGENT_FAN_SENSORS", "")
+	t.Setenv("SAFA_AGENT_FAN_SENSORS", "")
 	config = (&Agent{}).newSensorConfig()
 	assert.True(t, config.skipFans)
 }

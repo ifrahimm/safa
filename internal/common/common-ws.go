@@ -2,9 +2,9 @@ package common
 
 import (
 	"github.com/fxamacker/cbor/v2"
-	"github.com/henrygd/beszel/internal/entities/smart"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/entities/systemd"
+	"github.com/ifrahimm/safa/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
 )
 
 type WebSocketAction = uint8

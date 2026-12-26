@@ -6,6 +6,7 @@ import {
 	HardDriveIcon,
 	LogOutIcon,
 	LogsIcon,
+	MapIcon,
 	MenuIcon,
 	NetworkIcon,
 	PlusIcon,
@@ -14,6 +15,7 @@ import {
 	SettingsIcon,
 	UserIcon,
 	UsersIcon,
+	WorkflowIcon,
 } from "lucide-react"
 import { useStore } from "@nanostores/react"
 import { lazy, Suspense, useState } from "react"
@@ -126,6 +128,17 @@ export default function Navbar() {
 								<NetworkIcon className="h-4 w-4 me-2.5" strokeWidth={1.5} />
 								<Trans>Network Monitors</Trans>
 							</DropdownMenuItem>
+							<DropdownMenuItem onClick={() => navigate(getPagePath($router, "map"))} className="flex items-center">
+								<MapIcon className="h-4 w-4 me-2.5" strokeWidth={1.5} />
+								<Trans>Map</Trans>
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								onClick={() => navigate(getPagePath($router, "diagrams"))}
+								className="flex items-center"
+							>
+								<WorkflowIcon className="h-4 w-4 me-2.5" strokeWidth={1.5} />
+								<Trans>Diagrams</Trans>
+							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => navigate(getPagePath($router, "settings", { name: "general" }))}
 								className="flex items-center"
@@ -226,6 +239,34 @@ export default function Navbar() {
 					</TooltipTrigger>
 					<TooltipContent>
 						<Trans>Network Monitors</Trans>
+					</TooltipContent>
+				</Tooltip>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Link
+							href={getPagePath($router, "map")}
+							className={cn("hidden md:grid", buttonVariants({ variant: "ghost", size: "icon" }))}
+							aria-label="Map"
+						>
+							<MapIcon className="h-[1.2rem] w-[1.2rem]" strokeWidth={1.5} />
+						</Link>
+					</TooltipTrigger>
+					<TooltipContent>
+						<Trans>Map</Trans>
+					</TooltipContent>
+				</Tooltip>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Link
+							href={getPagePath($router, "diagrams")}
+							className={cn("hidden md:grid", buttonVariants({ variant: "ghost", size: "icon" }))}
+							aria-label="Diagrams"
+						>
+							<WorkflowIcon className="h-[1.2rem] w-[1.2rem]" strokeWidth={1.5} />
+						</Link>
+					</TooltipTrigger>
+					<TooltipContent>
+						<Trans>Diagrams</Trans>
 					</TooltipContent>
 				</Tooltip>
 				<ModeToggle />

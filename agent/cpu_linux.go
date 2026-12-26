@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/agent/utils"
+	"github.com/ifrahimm/safa/agent/utils"
 )
 
 // LXC-aware CPU accounting (issue #2332).
@@ -25,7 +25,7 @@ import (
 // instead.
 //
 // Other runtimes (Docker, Podman, k8s) use /proc/stat by default: the agent
-// is normally deployed there to monitor the host. BESZEL_AGENT_USE_CGROUP=true
+// is normally deployed there to monitor the host. SAFA_AGENT_USE_CGROUP=true
 // explicitly opts into cgroup-root CPU accounting outside LXC.
 
 // File paths and hooks are variables so tests can point them at fixtures.

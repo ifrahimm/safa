@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/blang/semver"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/entities/zfs"
-	"github.com/henrygd/beszel/internal/hub/expirymap"
-	"github.com/henrygd/beszel/internal/hub/ws"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/zfs"
+	"github.com/ifrahimm/safa/internal/hub/expirymap"
+	"github.com/ifrahimm/safa/internal/hub/ws"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -126,7 +126,7 @@ type syncSignalHub struct {
 func (h syncSignalHub) Logger() *slog.Logger { return h.logger }
 
 func TestAddWebSocketSystemResetsFailedZfsFetchState(t *testing.T) {
-	t.Setenv("BESZEL_HUB_DISABLE_SSH", "true")
+	t.Setenv("SAFA_HUB_DISABLE_SSH", "true")
 
 	sys, app := newTestSystemWithHub(t)
 	record, err := app.FindRecordById("systems", sys.Id)

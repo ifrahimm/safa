@@ -1,11 +1,10 @@
 #!/bin/bash
 
-# Installs the beszel-agent formula from homebrew-core and runs it with
-# `brew services`, reading configuration from Homebrew's per-service env file:
-# $HOMEBREW_USER_CONFIG_HOME/services/beszel-agent.env (default ~/.homebrew).
+# Installs the safa-agent formula from the ifrahimm/safa Homebrew tap and runs
+# it with `brew services`, reading configuration from Homebrew's per-service env
+# file: $HOMEBREW_USER_CONFIG_HOME/services/safa-agent.env (default ~/.homebrew).
 #
-# Also migrates installs made by earlier versions of this script, which used
-# the henrygd/beszel tap and ~/.config/beszel/beszel-agent.env.
+# Also migrates configuration from the legacy ~/.config/safa/safa-agent.env.
 
 PORT=""
 KEY=""
@@ -15,12 +14,12 @@ HUB_URL=""
 DEFAULT_PORT=45876
 # First Homebrew release that reads services/<formula>.env
 MIN_BREW_VERSION="6.0.15"
-OLD_TAP="henrygd/beszel"
-OLD_CONFIG_DIR="$HOME/.config/beszel"
-OLD_ENV_FILE="$OLD_CONFIG_DIR/beszel-agent.env"
+TAP="ifrahimm/safa"
+OLD_CONFIG_DIR="$HOME/.config/safa"
+OLD_ENV_FILE="$OLD_CONFIG_DIR/safa-agent.env"
 
 usage() {
-  printf "Beszel Agent homebrew installation script\n\n"
+  printf "Safa Agent homebrew installation script\n\n"
   printf "Usage: ./install-agent-brew.sh [options]\n\n"
   printf "Options: \n"
   printf "  -k            SSH key (required, or interactive if not provided)\n"
@@ -29,7 +28,7 @@ usage() {
   printf "  -url          Hub URL (optional for backwards compatibility)\n"
   printf "  -h, --help    Display this help message\n\n"
   printf "Options not provided are read from an existing configuration if present.\n"
-  printf "Run without options to migrate an existing install from the $OLD_TAP tap.\n"
+  printf "Run without options to reuse an existing configuration.\n"
   exit 0
 }
 
@@ -119,13 +118,6 @@ brew_version_at_least() {
   return 0
 }
 
-# Returns 0 if the installed beszel-agent came from the henrygd/beszel tap.
-is_tap_install() {
-  local opt="$BREW_PREFIX/opt/beszel-agent"
-  [ -e "$opt/bin/beszel-agent-launcher" ] && return 0
-  grep -qE "\"tap\": *\"$OLD_TAP\"" "$opt/INSTALL_RECEIPT.json" 2>/dev/null
-}
-
 # Check if brew is installed, prompt to install if not
 if ! command -v brew &>/dev/null; then
   read -p "Homebrew is not installed. Would you like to install it now? (y/n): " install_brew
@@ -171,8 +163,8 @@ elif [ -n "${HOMEBREW_XDG_CONFIG_HOME-}" ]; then
 else
   BREW_USER_CONFIG_HOME="$HOME/.homebrew"
 fi
-ENV_FILE="$BREW_USER_CONFIG_HOME/services/beszel-agent.env"
-DATA_DIR="$BREW_PREFIX/var/lib/beszel-agent"
+ENV_FILE="$BREW_USER_CONFIG_HOME/services/safa-agent.env"
+DATA_DIR="$BREW_PREFIX/var/lib/safa-agent"
 
 # Load existing configuration, preferring the current location over the old one
 EXISTING_ENV=""
@@ -215,22 +207,22 @@ mkdir -p "$(dirname "$ENV_FILE")"
 (umask 077 && printf '%s\n' "$NEW_ENV" >"$ENV_FILE")
 chmod 600 "$ENV_FILE"
 
-# Replace a previous install from the henrygd/beszel tap with homebrew-core
-if is_tap_install; then
-  echo "Replacing beszel-agent from the $OLD_TAP tap with the homebrew-core formula..."
-  brew services stop beszel-agent >/dev/null 2>&1
-  if ! brew uninstall beszel-agent; then
-    echo "Failed to uninstall the previous beszel-agent. Please run 'brew uninstall beszel-agent' and try again." >&2
+# Install from the ifrahimm/safa tap, then upgrade if already installed.
+if ! brew tap | grep -qx "$TAP"; then
+  if ! brew tap "$TAP"; then
+    echo "Failed to tap $TAP. Check your network connection and try again." >&2
     exit 1
   fi
 fi
-if brew tap | grep -qx "$OLD_TAP"; then
-  brew untap "$OLD_TAP" >/dev/null 2>&1
-fi
-
-if ! brew install beszel-agent; then
-  echo "Failed to install beszel-agent. Please run 'brew install beszel-agent', then run this script again." >&2
-  exit 1
+if brew list --formula safa-agent >/dev/null 2>&1; then
+  if ! brew upgrade safa-agent; then
+    echo "Warning: could not upgrade safa-agent; using the installed version." >&2
+  fi
+else
+  if ! brew install safa-agent; then
+    echo "Failed to install safa-agent from $TAP. Run 'brew install safa-agent', then run this script again." >&2
+    exit 1
+  fi
 fi
 
 # Keep the system's existing fingerprint from the old data directory
@@ -239,15 +231,15 @@ if [ -f "$OLD_CONFIG_DIR/fingerprint" ] && [ ! -f "$DATA_DIR/fingerprint" ]; the
 fi
 
 # restart regenerates the service definition so it picks up the env file
-brew services restart beszel-agent
+brew services restart safa-agent
 
-printf "\nCheck status: brew services info beszel-agent\n"
-echo "Stop: brew services stop beszel-agent"
-echo "Start: brew services start beszel-agent"
-echo "Restart: brew services restart beszel-agent"
-echo "Upgrade: brew upgrade beszel-agent"
-echo "Uninstall: brew uninstall beszel-agent"
-echo "View logs in $BREW_PREFIX/var/log/beszel-agent.log"
+printf "\nCheck status: brew services info safa-agent\n"
+echo "Stop: brew services stop safa-agent"
+echo "Start: brew services start safa-agent"
+echo "Restart: brew services restart safa-agent"
+echo "Upgrade: brew upgrade safa-agent"
+echo "Uninstall: brew uninstall safa-agent"
+echo "View logs in $BREW_PREFIX/var/log/safa-agent.log"
 echo "Change environment variables in $ENV_FILE"
 printf "Do not use quotes around values, and restart the service after making changes.\n"
 if [ "$MIGRATED_ENV" = true ]; then

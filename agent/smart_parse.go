@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/smart"
 )
 
 var errNoHealthData = errors.New("no SMART health data in smartctl output")

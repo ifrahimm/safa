@@ -1,8 +1,9 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Beszel
-Upstream-Contact: henrygd <hank@henrygd.me>
-Source: https://beszel.dev/
+Upstream-Name: Safa
+Upstream-Contact: ifrahimm <ifrahimm@users.noreply.github.com>
+Source: https://github.com/ifrahimm/safa
 
 Files: *
 Copyright: 2024 henrygd
+           2026 Safa contributors
 License: MIT

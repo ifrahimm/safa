@@ -1,0 +1,556 @@
+{
+  "version": 1,
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "zone-sukuna",
+      "kind": "zone",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "size": {
+        "width": 1000,
+        "height": 1984
+      },
+      "data": {
+        "label": "Sukuna",
+        "color": "green"
+      }
+    },
+    {
+      "id": "user",
+      "kind": "node",
+      "position": {
+        "x": 0,
+        "y": 950
+      },
+      "data": {
+        "label": "User",
+        "type": "external",
+        "icon": "user"
+      }
+    },
+    {
+      "id": "gojo",
+      "kind": "node",
+      "position": {
+        "x": 360,
+        "y": 950
+      },
+      "data": {
+        "label": "Gojo",
+        "type": "system",
+        "sublabel": "Caddy · Tailscale Serve",
+        "icon": "server",
+        "binding": {
+          "kind": "system",
+          "systemId": "1kcwdttaueajial"
+        }
+      }
+    },
+    {
+      "id": "sukuna-host",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 40
+      },
+      "data": {
+        "label": "Sukuna",
+        "type": "system",
+        "sublabel": "192.168.1.4 · Arch Linux",
+        "icon": "server",
+        "binding": {
+          "kind": "system",
+          "systemId": "8ngpea2rids2251"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "ferrofin",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 880
+      },
+      "data": {
+        "label": "Ferrofin",
+        "type": "backend",
+        "sublabel": "MediaApps · Streaming",
+        "icon": "radio",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "ferrofin"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "swingmusic",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 740
+      },
+      "data": {
+        "label": "SwingMusic",
+        "type": "backend",
+        "sublabel": "MediaApps · Player",
+        "icon": "radio",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "swingmusic"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "sonarr",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 600
+      },
+      "data": {
+        "label": "Sonarr",
+        "type": "backend",
+        "sublabel": "ArrStack · TV",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "sonarr"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "radarr",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 460
+      },
+      "data": {
+        "label": "Radarr",
+        "type": "backend",
+        "sublabel": "ArrStack · Movies",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "radarr"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "lidarr",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 320
+      },
+      "data": {
+        "label": "Lidarr",
+        "type": "backend",
+        "sublabel": "ArrStack · Music",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "lidarr"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "prowlarr",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 180
+      },
+      "data": {
+        "label": "Prowlarr",
+        "type": "backend",
+        "sublabel": "ArrStack · Indexers",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "prowlarr"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "bazarr",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1020
+      },
+      "data": {
+        "label": "Bazarr",
+        "type": "backend",
+        "sublabel": "ArrStack · Subtitles",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "bazarr"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "qbittorrent",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 332
+      },
+      "data": {
+        "label": "qBittorrent",
+        "type": "backend",
+        "sublabel": "Torrent · :8080",
+        "icon": "network",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "qbittorrent"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "gluetun",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 332
+      },
+      "data": {
+        "label": "Gluetun",
+        "type": "security",
+        "sublabel": "IVPN · Switzerland",
+        "icon": "shield",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "gluetun"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "mediaLibrary",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 658
+      },
+      "data": {
+        "label": "MediaLibrary",
+        "type": "storage",
+        "sublabel": "/home/media · 1.8 TB",
+        "icon": "hard-drive"
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "automation",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1160
+      },
+      "data": {
+        "label": "Automation",
+        "type": "backend",
+        "sublabel": "n8n · Job Pipeline",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "n8n"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "open-notebook",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1300
+      },
+      "data": {
+        "label": "Open Notebook",
+        "type": "database",
+        "sublabel": "Knowledge · Notebook",
+        "icon": "database",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "open-notebook-open_notebook-1"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "opencode",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1440
+      },
+      "data": {
+        "label": "OpenCode",
+        "type": "backend",
+        "sublabel": "Knowledge · Coding",
+        "icon": "terminal",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "opencode"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "stirling-pdf",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1580
+      },
+      "data": {
+        "label": "Stirling PDF",
+        "type": "backend",
+        "sublabel": "Utilities · Documents",
+        "icon": "folder",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "stirling-pdf"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "vaultwarden",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1720
+      },
+      "data": {
+        "label": "Vaultwarden",
+        "type": "security",
+        "sublabel": "Utilities · Secrets",
+        "icon": "lock",
+        "binding": {
+          "kind": "container",
+          "systemId": "8ngpea2rids2251",
+          "containerName": "vaultwarden"
+        }
+      },
+      "parentId": "zone-sukuna"
+    },
+    {
+      "id": "lifeos",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 1860
+      },
+      "data": {
+        "label": "LifeOS",
+        "type": "backend",
+        "sublabel": "Finance · :3100",
+        "icon": "workflow"
+      },
+      "parentId": "zone-sukuna"
+    }
+  ],
+  "edges": [
+    {
+      "id": "user-gojo",
+      "source": "user",
+      "target": "gojo",
+      "style": "emphasis",
+      "label": "HTTPS"
+    },
+    {
+      "id": "gojo-ferrofin",
+      "source": "gojo",
+      "target": "ferrofin",
+      "style": "default",
+      "label": "Jellyfin · Music"
+    },
+    {
+      "id": "gojo-swingmusic",
+      "source": "gojo",
+      "target": "swingmusic",
+      "style": "default",
+      "label": "Music"
+    },
+    {
+      "id": "gojo-sonarr",
+      "source": "gojo",
+      "target": "sonarr",
+      "style": "default",
+      "label": "Arr Apps"
+    },
+    {
+      "id": "gojo-radarr",
+      "source": "gojo",
+      "target": "radarr",
+      "style": "default",
+      "label": "Arr Apps"
+    },
+    {
+      "id": "gojo-lidarr",
+      "source": "gojo",
+      "target": "lidarr",
+      "style": "default",
+      "label": "Arr Apps"
+    },
+    {
+      "id": "gojo-prowlarr",
+      "source": "gojo",
+      "target": "prowlarr",
+      "style": "default",
+      "label": "Arr Apps"
+    },
+    {
+      "id": "gojo-bazarr",
+      "source": "gojo",
+      "target": "bazarr",
+      "style": "default",
+      "label": "Arr Apps"
+    },
+    {
+      "id": "gojo-automation",
+      "source": "gojo",
+      "target": "automation",
+      "style": "default",
+      "label": "n8n · Tracker"
+    },
+    {
+      "id": "gojo-open-notebook",
+      "source": "gojo",
+      "target": "open-notebook",
+      "style": "default",
+      "label": "Notebook"
+    },
+    {
+      "id": "gojo-opencode",
+      "source": "gojo",
+      "target": "opencode",
+      "style": "default",
+      "label": "OpenCode"
+    },
+    {
+      "id": "gojo-stirling-pdf",
+      "source": "gojo",
+      "target": "stirling-pdf",
+      "style": "default",
+      "label": "Stirling"
+    },
+    {
+      "id": "gojo-vaultwarden",
+      "source": "gojo",
+      "target": "vaultwarden",
+      "style": "default",
+      "label": "Vault"
+    },
+    {
+      "id": "gojo-lifeos",
+      "source": "gojo",
+      "target": "lifeos",
+      "style": "default",
+      "label": "LifeOS"
+    },
+    {
+      "id": "ferrofin-library",
+      "source": "ferrofin",
+      "target": "mediaLibrary",
+      "style": "default",
+      "label": "Reads Media"
+    },
+    {
+      "id": "swingmusic-library",
+      "source": "swingmusic",
+      "target": "mediaLibrary",
+      "style": "default",
+      "label": "Reads Media"
+    },
+    {
+      "id": "sonarr-library",
+      "source": "sonarr",
+      "target": "mediaLibrary",
+      "style": "default",
+      "label": "Reads Media"
+    },
+    {
+      "id": "radarr-library",
+      "source": "radarr",
+      "target": "mediaLibrary",
+      "style": "default",
+      "label": "Reads Media"
+    },
+    {
+      "id": "lidarr-library",
+      "source": "lidarr",
+      "target": "mediaLibrary",
+      "style": "default",
+      "label": "Reads Media"
+    },
+    {
+      "id": "sonarr-qbittorrent",
+      "source": "sonarr",
+      "target": "qbittorrent",
+      "style": "default",
+      "label": "Download Client"
+    },
+    {
+      "id": "radarr-qbittorrent",
+      "source": "radarr",
+      "target": "qbittorrent",
+      "style": "default",
+      "label": "Download Client"
+    },
+    {
+      "id": "lidarr-qbittorrent",
+      "source": "lidarr",
+      "target": "qbittorrent",
+      "style": "default",
+      "label": "Download Client"
+    },
+    {
+      "id": "prowlarr-qbittorrent",
+      "source": "prowlarr",
+      "target": "qbittorrent",
+      "style": "default",
+      "label": "Download Client"
+    },
+    {
+      "id": "qbittorrent-gluetun",
+      "source": "qbittorrent",
+      "target": "gluetun",
+      "style": "default",
+      "label": "VPN Egress"
+    }
+  ]
+}

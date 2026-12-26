@@ -7,7 +7,7 @@ import (
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 )
 
 // cachedMonitor holds the monitor fields needed for the alert fast path.

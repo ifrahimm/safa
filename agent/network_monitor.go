@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 )
 
 // monitorIdleTimeout is three default hub update intervals. The hub collects

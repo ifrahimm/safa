@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel/internal/hub/utils"
+	"github.com/ifrahimm/safa/internal/hub/utils"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-const agentConnectPath = "/api/beszel/agent-connect"
+const agentConnectPath = "/api/safa/agent-connect"
 
 // parseAgentListenAddr converts the AGENT_LISTEN value to a listen address.
 // A bare port ("8091") listens on all interfaces; otherwise the value must be

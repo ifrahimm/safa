@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 )
 
 // syncPendingNetworkMonitors runs on WebSocket connect and after successful stats
@@ -66,21 +66,21 @@ func (sys *System) DeleteNetworkMonitor(id string) error {
 
 func (sys *System) syncNetworkMonitors(req monitor.SyncRequest) (monitor.SyncResponse, error) {
 	agentVersion := sys.getAgentVersion()
-	if agentVersion.LT(beszel.MinVersionNetworkMonitors) {
+	if agentVersion.LT(safa.MinVersionNetworkMonitors) {
 		return monitor.SyncResponse{}, nil
 	}
 	// Older agents ignore the IP version and would probe with either family, so
 	// don't send them those monitors rather than report misleading results.
-	if agentVersion.LT(beszel.MinVersionMonitorIPVersion) {
+	if agentVersion.LT(safa.MinVersionMonitorIPVersion) {
 		switch req.Action {
 		case monitor.SyncActionUpsert:
 			if req.Config.IPVersion != monitor.IPVersionAuto {
-				return monitor.SyncResponse{}, fmt.Errorf("agent %s does not support IP version for monitors; requires %s", agentVersion, beszel.MinVersionMonitorIPVersion)
+				return monitor.SyncResponse{}, fmt.Errorf("agent %s does not support IP version for monitors; requires %s", agentVersion, safa.MinVersionMonitorIPVersion)
 			}
 		case monitor.SyncActionReplace:
 			configs := withoutIPVersionConfigs(req.Configs)
 			if skipped := len(req.Configs) - len(configs); skipped > 0 {
-				sys.manager.hub.Logger().Warn("skipping monitors with an IP version the agent does not support", "system", sys.Id, "count", skipped, "agent", agentVersion.String(), "requires", beszel.MinVersionMonitorIPVersion.String())
+				sys.manager.hub.Logger().Warn("skipping monitors with an IP version the agent does not support", "system", sys.Id, "count", skipped, "agent", agentVersion.String(), "requires", safa.MinVersionMonitorIPVersion.String())
 			}
 			req.Configs = configs
 		}

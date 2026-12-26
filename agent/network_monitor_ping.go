@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
 	"golang.org/x/net/icmp"
 	"golang.org/x/net/ipv4"
 	"golang.org/x/net/ipv6"
@@ -158,7 +158,7 @@ func detectICMPMode(family *icmpFamily, listen func(network, listenAddr string) 
 
 	if icmpSocketsDenied(rawErr, dgramErr) {
 		slog.Warn("ICMP sockets not permitted, using ping command", "family", label, "gid", os.Getgid(),
-			"help", "https://beszel.dev/guide/network-monitors#icmp")
+			"help", "https://github.com/ifrahimm/safa")
 	}
 	return icmpExecFallback
 }

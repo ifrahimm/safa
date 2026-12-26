@@ -41,7 +41,7 @@ export default function ApiKeysSettings() {
 				</h3>
 				<p className="text-sm text-muted-foreground leading-relaxed">
 					<Trans>
-						API keys let scripts and integrations use the Beszel API as your user. A key has the same access as your
+						API keys let scripts and integrations use the Safa API as your user. A key has the same access as your
 						account and works until it expires or is revoked.
 					</Trans>
 				</p>
@@ -72,7 +72,7 @@ function SectionCreate() {
 	async function createKey() {
 		setIsLoading(true)
 		try {
-			const data = await pb.send<{ token: string; expires: string }>("/api/beszel/api-keys", {
+			const data = await pb.send<{ token: string; expires: string }>("/api/safa/api-keys", {
 				method: "POST",
 				body: duration === NEVER ? { noExpiry: true } : { duration: Number(duration) },
 			})
@@ -141,7 +141,7 @@ function SectionCreate() {
 						dir="ltr"
 						className="block bg-muted rounded-sm px-2 py-1.5 text-xs font-mono overflow-x-auto whitespace-nowrap"
 					>
-						curl -H "Authorization: $BESZEL_API_KEY" {getHubURL()}/api/collections/systems/records
+						curl -H "Authorization: $SAFA_API_KEY" {getHubURL()}/api/collections/systems/records
 					</code>
 				</div>
 			)}
@@ -156,7 +156,7 @@ function SectionRevoke() {
 	async function revokeKeys() {
 		setIsLoading(true)
 		try {
-			const { token } = await pb.send<{ token: string }>("/api/beszel/api-keys/revoke", { method: "POST" })
+			const { token } = await pb.send<{ token: string }>("/api/safa/api-keys/revoke", { method: "POST" })
 			// the old session token is now invalid, so keep this tab logged in with the new one
 			pb.authStore.save(token, pb.authStore.record)
 			// reload so realtime subscriptions reconnect with the new token

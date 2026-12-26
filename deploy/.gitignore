@@ -1,0 +1,5 @@
+# Deployment secrets (agent keys and hub environment files)
+*.env
+.env
+.env.*
+agent.env

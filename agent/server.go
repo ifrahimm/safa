@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/system"
 
 	"github.com/blang/semver"
 	"github.com/fxamacker/cbor/v2"
@@ -119,7 +119,7 @@ func newSSHServerConfig(ssh.Context) *gossh.ServerConfig {
 			MACs:         common.DefaultMACs,
 			Ciphers:      common.DefaultCiphers,
 		},
-		ServerVersion: fmt.Sprintf("SSH-2.0-%s_%s", beszel.AppName, beszel.Version),
+		ServerVersion: fmt.Sprintf("SSH-2.0-%s_%s", safa.AppName, safa.Version),
 	}
 }
 
@@ -145,7 +145,7 @@ func (a *Agent) handleSession(s ssh.Session) {
 	hubVersion := a.getHubVersion(sessionCtx)
 
 	// Legacy one-shot behavior for older hubs
-	if hubVersion.LT(beszel.MinVersionAgentResponse) {
+	if hubVersion.LT(safa.MinVersionAgentResponse) {
 		if err := a.handleLegacyStats(s, hubVersion); err != nil {
 			slog.Error("Error encoding stats", "err", err)
 			s.Exit(1)
@@ -222,14 +222,14 @@ func (a *Agent) handleLegacyStats(w io.Writer, hubVersion semver.Version) error 
 // It chooses between CBOR and JSON encoding based on the hub version,
 // using CBOR for newer versions and JSON for legacy compatibility.
 func (a *Agent) writeToSession(w io.Writer, stats *system.CombinedData, hubVersion semver.Version) error {
-	if hubVersion.GTE(beszel.MinVersionCbor) {
+	if hubVersion.GTE(safa.MinVersionCbor) {
 		return cbor.NewEncoder(w).Encode(stats)
 	}
 	return json.NewEncoder(w).Encode(stats)
 }
 
-// extractHubVersion extracts the beszel version from SSH client version string.
-// Expected format: "SSH-2.0-beszel_X.Y.Z" or "beszel_X.Y.Z"
+// extractHubVersion extracts the safa version from SSH client version string.
+// Expected format: "SSH-2.0-safa_X.Y.Z" or "safa_X.Y.Z"
 func extractHubVersion(versionString string) (semver.Version, error) {
 	_, after, _ := strings.Cut(versionString, "_")
 	return semver.Parse(after)

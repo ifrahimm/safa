@@ -70,14 +70,14 @@ func TestAgentServerHandlerOnlyServesAgentConnect(t *testing.T) {
 			name:   "agent-connect with unknown token is unauthorized",
 			method: http.MethodGet,
 			path:   agentConnectPath,
-			header: map[string]string{"X-Token": "unknown-token", "X-Beszel": "0.18.0"},
+			header: map[string]string{"X-Token": "unknown-token", "X-Safa": "0.18.0"},
 			status: http.StatusUnauthorized,
 		},
 		{name: "agent-connect only accepts GET", method: http.MethodPost, path: agentConnectPath, status: http.StatusMethodNotAllowed},
 		{name: "web UI is not served", method: http.MethodGet, path: "/", status: http.StatusNotFound},
 		{name: "API is not served", method: http.MethodGet, path: "/api/health", status: http.StatusNotFound},
 		{name: "collections API is not served", method: http.MethodGet, path: "/api/collections/users/records", status: http.StatusNotFound},
-		{name: "other beszel routes are not served", method: http.MethodGet, path: "/api/beszel/info", status: http.StatusNotFound},
+		{name: "other safa routes are not served", method: http.MethodGet, path: "/api/safa/info", status: http.StatusNotFound},
 	}
 
 	for _, tc := range testCases {
@@ -125,7 +125,7 @@ func TestStartAgentServer(t *testing.T) {
 		addr := probe.Addr().String()
 		require.NoError(t, probe.Close())
 
-		t.Setenv("BESZEL_HUB_AGENT_LISTEN", addr)
+		t.Setenv("SAFA_HUB_AGENT_LISTEN", addr)
 		require.NoError(t, hub.startAgentServer(se))
 
 		client := &http.Client{Timeout: 3 * time.Second}

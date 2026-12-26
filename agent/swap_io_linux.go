@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 )
 
 // procVmstat is a variable so tests can point it at a fixture.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/henrygd/beszel/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/container"
 )
 
 // containerNameTemplate builds a container name from its Docker labels.

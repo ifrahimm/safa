@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const testToken = "beszel@pve!monitor=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+const testToken = "safa@pve!monitor=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
 func newTestClient(t *testing.T, handler http.HandlerFunc) *Client {
 	t.Helper()
@@ -57,7 +57,7 @@ func TestNewClientToken(t *testing.T) {
 	valid := []string{
 		testToken,
 		"PVEAPIToken=" + testToken,
-		"  root@pam!beszel=secret  ",
+		"  root@pam!safa=secret  ",
 		"user.name@my-realm!tok_1.a-b=secret",
 	}
 	for _, token := range valid {
@@ -67,9 +67,9 @@ func TestNewClientToken(t *testing.T) {
 	invalid := []string{
 		"",
 		"root@pam",
-		"root@pam!beszel",
-		"root@pam!beszel=",
-		"root!beszel=secret",
+		"root@pam!safa",
+		"root@pam!safa=",
+		"root!safa=secret",
 		"root@pam!1bad=secret",
 		"root@pam=secret",
 	}

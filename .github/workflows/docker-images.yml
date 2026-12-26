@@ -13,8 +13,8 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          # beszel
-          - image: beszel
+          # safa
+          - image: safa
             dockerfile: ./internal/dockerfile_hub
             tags: |
               type=raw,value=edge
@@ -23,8 +23,8 @@ jobs:
               type=semver,pattern={{major}}
               type=raw,value={{sha}},enable=${{ github.ref_type != 'tag' }}
 
-          # beszel-agent
-          - image: beszel-agent
+          # safa-agent
+          - image: safa-agent
             dockerfile: ./internal/dockerfile_agent
             tags: |
               type=raw,value=edge
@@ -33,8 +33,8 @@ jobs:
               type=semver,pattern={{major}}
               type=raw,value={{sha}},enable=${{ github.ref_type != 'tag' }}
 
-          # beszel-agent:alpine
-          - image: beszel-agent
+          # safa-agent:alpine
+          - image: safa-agent
             dockerfile: ./internal/dockerfile_agent_alpine
             flavor: latest=false
             tags: |
@@ -43,8 +43,8 @@ jobs:
               type=semver,pattern={{major}}.{{minor}}-alpine
               type=semver,pattern={{major}}-alpine
 
-          # beszel-agent-nvidia
-          - image: beszel-agent-nvidia
+          # safa-agent-nvidia
+          - image: safa-agent-nvidia
             dockerfile: ./internal/dockerfile_agent_nvidia
             platforms: linux/amd64,linux/arm64
             tags: |
@@ -54,8 +54,8 @@ jobs:
               type=semver,pattern={{major}}
               type=raw,value={{sha}},enable=${{ github.ref_type != 'tag' }}
 
-          # beszel-agent-nvidia:slim
-          - image: beszel-agent-nvidia
+          # safa-agent-nvidia:slim
+          - image: safa-agent-nvidia
             dockerfile: ./internal/dockerfile_agent_nvidia_slim
             flavor: latest=false
             platforms: linux/amd64,linux/arm64
@@ -65,8 +65,8 @@ jobs:
               type=semver,pattern={{major}}.{{minor}}-slim
               type=semver,pattern={{major}}-slim
 
-          # beszel-agent-intel
-          - image: beszel-agent-intel
+          # safa-agent-intel
+          - image: safa-agent-intel
             dockerfile: ./internal/dockerfile_agent_intel
             platforms: linux/amd64
             tags: |
@@ -106,7 +106,7 @@ jobs:
           # Each image is built once and pushed to both registries.
           # Docker Hub is skipped when its token is missing (e.g. forks).
           images: |
-            name=henrygd/${{ matrix.image }},enable=${{ secrets.DOCKERHUB_TOKEN != '' }}
+            name=ifrahimm/${{ matrix.image }},enable=${{ secrets.DOCKERHUB_TOKEN != '' }}
             name=ghcr.io/${{ github.repository }}/${{ matrix.image }}
           # Variant images must not overwrite the standard image's latest tag.
           flavor: ${{ matrix.flavor || 'latest=auto' }}

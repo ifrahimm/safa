@@ -15,20 +15,20 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/hub/transport"
-	"github.com/henrygd/beszel/internal/hub/utils"
-	"github.com/henrygd/beszel/internal/hub/ws"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/hub/transport"
+	"github.com/ifrahimm/safa/internal/hub/utils"
+	"github.com/ifrahimm/safa/internal/hub/ws"
 
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
-	"github.com/henrygd/beszel/internal/entities/smart"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/entities/systemd"
-	"github.com/henrygd/beszel/internal/entities/zfs"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
+	"github.com/ifrahimm/safa/internal/entities/zfs"
 
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -983,7 +983,7 @@ func (sys *System) FetchSystemdLogsFromAgent(serviceName string) (string, error)
 func (sys *System) FetchSmartDataFromAgent() (smart.SmartDataResponse, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	if sys.getAgentVersion().LT(beszel.MinVersionAgentResponse) {
+	if sys.getAgentVersion().LT(safa.MinVersionAgentResponse) {
 		var data map[string]smart.SmartData
 		err := sys.request(ctx, common.GetSmartData, nil, &data)
 		return smart.SmartDataResponse{Data: data}, err
@@ -1035,7 +1035,7 @@ func (sys *System) fetchDataViaSSH(options common.DataRequestOptions) (*system.C
 		// reset in case of retry after a partial decode
 		*data = system.CombinedData{}
 
-		if sys.getAgentVersion().GTE(beszel.MinVersionAgentResponse) && stdinErr == nil {
+		if sys.getAgentVersion().GTE(safa.MinVersionAgentResponse) && stdinErr == nil {
 			req := common.HubRequest[any]{Action: common.GetData, Data: options}
 			_ = cbor.NewEncoder(stdin).Encode(req)
 			_ = stdin.Close()
@@ -1051,7 +1051,7 @@ func (sys *System) fetchDataViaSSH(options common.DataRequestOptions) (*system.C
 		}
 
 		var decodeErr error
-		if sys.getAgentVersion().GTE(beszel.MinVersionCbor) {
+		if sys.getAgentVersion().GTE(safa.MinVersionCbor) {
 			decodeErr = cbor.NewDecoder(stdout).Decode(data)
 		} else {
 			decodeErr = json.NewDecoder(stdout).Decode(data)

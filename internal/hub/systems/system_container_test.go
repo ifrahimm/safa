@@ -8,8 +8,8 @@ import (
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbTests "ganigeorgiev.com/pocketbase/pocketbase/tests"
-	"github.com/henrygd/beszel/internal/entities/container"
-	_ "github.com/henrygd/beszel/internal/migrations"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	_ "github.com/ifrahimm/safa/internal/migrations"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

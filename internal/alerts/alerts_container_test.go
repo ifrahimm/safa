@@ -11,16 +11,16 @@ import (
 	"unicode/utf8"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/henrygd/beszel/internal/alerts"
-	"github.com/henrygd/beszel/internal/entities/container"
-	"github.com/henrygd/beszel/internal/entities/system"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/alerts"
+	"github.com/ifrahimm/safa/internal/entities/container"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 type containerAlertTestFixture struct {
-	hub          *beszelTests.TestHub
+	hub          *safaTests.TestHub
 	am           *alerts.AlertManager
 	alertID      string
 	systemRecord *core.Record
@@ -29,9 +29,9 @@ type containerAlertTestFixture struct {
 func newContainerAlertTestFixture(t *testing.T, min int) *containerAlertTestFixture {
 	t.Helper()
 
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 
-	systems, err := beszelTests.CreateSystems(hub, 1, user.Id, "up")
+	systems, err := safaTests.CreateSystems(hub, 1, user.Id, "up")
 	require.NoError(t, err)
 	systemRecord := systems[0]
 
@@ -40,7 +40,7 @@ func newContainerAlertTestFixture(t *testing.T, min int) *containerAlertTestFixt
 	userSettings.Set("settings", `{"emails":["test@example.com"],"webhooks":[]}`)
 	require.NoError(t, hub.Save(userSettings))
 
-	alertRecord, err := beszelTests.CreateRecord(hub, "alerts", map[string]any{
+	alertRecord, err := safaTests.CreateRecord(hub, "alerts", map[string]any{
 		"name":   "ContainerHealth",
 		"system": systemRecord.Id,
 		"user":   user.Id,

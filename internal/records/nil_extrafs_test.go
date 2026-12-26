@@ -5,8 +5,8 @@ package records_test
 import (
 	"testing"
 
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/records"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/records"
 
 	"github.com/stretchr/testify/assert"
 )

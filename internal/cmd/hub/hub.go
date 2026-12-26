@@ -7,10 +7,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/henrygd/beszel"
-	"github.com/henrygd/beszel/internal/ghupdate"
-	"github.com/henrygd/beszel/internal/hub"
-	_ "github.com/henrygd/beszel/internal/migrations"
+	"github.com/ifrahimm/safa"
+	"github.com/ifrahimm/safa/internal/ghupdate"
+	"github.com/ifrahimm/safa/internal/hub"
+	_ "github.com/ifrahimm/safa/internal/migrations"
 
 	"ganigeorgiev.com/pocketbase/pocketbase"
 	"ganigeorgiev.com/pocketbase/pocketbase/plugins/migratecmd"
@@ -51,20 +51,20 @@ func getBaseApp() *pocketbase.PocketBase {
 	isDev := os.Getenv("ENV") == "dev"
 
 	baseApp := pocketbase.NewWithConfig(pocketbase.Config{
-		DefaultDataDir: beszel.AppName + "_data",
+		DefaultDataDir: safa.AppName + "_data",
 		DefaultDev:     isDev,
 	})
-	baseApp.RootCmd.Version = beszel.Version
-	baseApp.RootCmd.Use = beszel.AppName
+	baseApp.RootCmd.Version = safa.Version
+	baseApp.RootCmd.Use = safa.AppName
 	baseApp.RootCmd.Short = ""
 	// add update command
 	updateCmd := &cobra.Command{
 		Use:    "update",
-		Short:  "Update " + beszel.AppName + " to the latest version",
+		Short:  "Update " + safa.AppName + " to the latest version",
 		Run:    hub.Update,
 		Hidden: ghupdate.SelfUpdateDisabled,
 	}
-	updateCmd.Flags().Bool("china-mirrors", false, "Use mirror (gh.beszel.dev) instead of GitHub")
+	updateCmd.Flags().Bool("china-mirrors", false, "Retained for compatibility; updates use GitHub directly")
 	baseApp.RootCmd.AddCommand(updateCmd)
 	// add health command
 	baseApp.RootCmd.AddCommand(newHealthCmd())

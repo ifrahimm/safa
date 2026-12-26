@@ -11,9 +11,9 @@ import (
 
 	"github.com/blang/semver"
 	"github.com/fxamacker/cbor/v2"
-	"github.com/henrygd/beszel/internal/common"
-	esystem "github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/hub/ws"
+	"github.com/ifrahimm/safa/internal/common"
+	esystem "github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/hub/ws"
 	"github.com/lxzan/gws"
 	"github.com/stretchr/testify/require"
 )

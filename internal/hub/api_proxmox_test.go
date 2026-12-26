@@ -13,21 +13,21 @@ import (
 
 	"github.com/fxamacker/cbor/v2"
 	"github.com/gliderlabs/ssh"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
-	"github.com/henrygd/beszel/internal/hub/systems"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/internal/hub/systems"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
 func TestProxmoxGuestEndpoint(t *testing.T) {
 	t.Setenv("SHARE_ALL_SYSTEMS", "false")
-	t.Setenv("BESZEL_HUB_SHARE_ALL_SYSTEMS", "false")
+	t.Setenv("SAFA_HUB_SHARE_ALL_SYSTEMS", "false")
 	hub, handler := firstUserTestMux(t)
 	t.Cleanup(hub.Cleanup)
-	owner, err := beszelTests.CreateUserWithRole(hub, "owner@example.com", "password123", "user")
+	owner, err := safaTests.CreateUserWithRole(hub, "owner@example.com", "password123", "user")
 	require.NoError(t, err)
-	other, err := beszelTests.CreateUserWithRole(hub, "other@example.com", "password123", "user")
+	other, err := safaTests.CreateUserWithRole(hub, "other@example.com", "password123", "user")
 	require.NoError(t, err)
 	ownerToken, err := owner.NewAuthToken()
 	require.NoError(t, err)
@@ -35,7 +35,7 @@ func TestProxmoxGuestEndpoint(t *testing.T) {
 	require.NoError(t, err)
 
 	var requests atomic.Int32
-	agent := &ssh.Server{Version: "beszel_0.22.0", Handler: func(s ssh.Session) {
+	agent := &ssh.Server{Version: "safa_0.22.0", Handler: func(s ssh.Session) {
 		var request common.HubRequest[common.ProxmoxGuestDetailsRequest]
 		if err := cbor.NewDecoder(s).Decode(&request); err != nil {
 			t.Error(err)
@@ -72,7 +72,7 @@ func TestProxmoxGuestEndpoint(t *testing.T) {
 	go func() { _ = agent.Serve(listener) }()
 	host, port, err := net.SplitHostPort(listener.Addr().String())
 	require.NoError(t, err)
-	record, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	record, err := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name": "pve", "host": host, "port": port, "users": []string{owner.Id},
 	})
 	require.NoError(t, err)
@@ -86,7 +86,7 @@ func TestProxmoxGuestEndpoint(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	base := "/api/beszel/proxmox/guest?system=" + record.Id
+	base := "/api/safa/proxmox/guest?system=" + record.Id
 	for _, tc := range []struct {
 		name, path, token string
 		status            int
@@ -97,7 +97,7 @@ func TestProxmoxGuestEndpoint(t *testing.T) {
 		{"agent error", base + "&vmid=102", ownerToken, http.StatusInternalServerError},
 		{"unknown guest", base + "&vmid=101", ownerToken, http.StatusNotFound},
 		{"invalid vmid", base + "&vmid=abc", ownerToken, http.StatusBadRequest},
-		{"missing system", "/api/beszel/proxmox/guest?vmid=100", ownerToken, http.StatusBadRequest},
+		{"missing system", "/api/safa/proxmox/guest?vmid=100", ownerToken, http.StatusBadRequest},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, tc.path, nil)

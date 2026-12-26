@@ -9,7 +9,7 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/henrygd/beszel/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/smart"
 )
 
 type smartFetchState struct {

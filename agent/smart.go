@@ -1,4 +1,5 @@
 //go:generate -command fetchsmartctl go run ./tools/fetchsmartctl
+// The Windows smartctl binary is still fetched from the upstream-hosted asset matching the pinned checksum.
 //go:generate fetchsmartctl -out ./smartmontools/smartctl.exe -url https://static.beszel.dev/bin/smartctl/smartctl-nc.exe -sha 3912249c3b329249aa512ce796fd1b64d7cbd8378b68ad2756b39163d9c30b47
 
 package agent
@@ -19,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/agent/utils"
-	"github.com/henrygd/beszel/internal/entities/smart"
+	"github.com/ifrahimm/safa/agent/utils"
+	"github.com/ifrahimm/safa/internal/entities/smart"
 )
 
 // SmartManager collects SMART data. Every refresh builds the list of targets
@@ -568,7 +569,7 @@ func NewSmartManager() (*SmartManager, error) {
 		if sysfsOnly {
 			collecting = "eMMC/mdraid only"
 		}
-		slog.Info("smartctl not found. Install smartmontools or use the henrygd/beszel-agent:alpine image for SMART", "collecting", collecting, "err", err)
+		slog.Info("smartctl not found. Install smartmontools or use the ifrahimm/safa-agent:alpine image for SMART", "collecting", collecting, "err", err)
 		if sysfsOnly {
 			return sm, nil
 		}

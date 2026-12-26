@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/henrygd/beszel/internal/hub"
+	"github.com/ifrahimm/safa/internal/hub"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tests"

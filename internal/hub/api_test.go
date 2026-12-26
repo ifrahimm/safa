@@ -16,13 +16,13 @@ import (
 	"testing"
 	"time"
 
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	pbTests "ganigeorgiev.com/pocketbase/pocketbase/tests"
-	"github.com/henrygd/beszel/internal/migrations"
+	"github.com/ifrahimm/safa/internal/migrations"
 	"github.com/stretchr/testify/require"
 )
 
@@ -55,9 +55,9 @@ func (r *gatedReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
-func firstUserTestMux(t *testing.T) (*beszelTests.TestHub, http.Handler) {
+func firstUserTestMux(t *testing.T) (*safaTests.TestHub, http.Handler) {
 	t.Helper()
-	hub, err := beszelTests.NewTestHub(t.TempDir())
+	hub, err := safaTests.NewTestHub(t.TempDir())
 	require.NoError(t, err)
 	_ = hub.StartHub()
 
@@ -81,7 +81,7 @@ func postFirstUser(handler http.Handler, email string) *httptest.ResponseRecorde
 		"email":    email,
 		"password": "password123",
 	})
-	req := httptest.NewRequest(http.MethodPost, "/api/beszel/create-user", bytes.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/safa/create-user", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, req)
@@ -89,41 +89,41 @@ func postFirstUser(handler http.Handler, email string) *httptest.ResponseRecorde
 }
 
 func TestApiRoutesAuthentication(t *testing.T) {
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 	defer hub.Cleanup()
 
 	userToken, err := user.NewAuthToken()
 	require.NoError(t, err, "Failed to create auth token")
 
 	// Create test user and get auth token
-	user2, err := beszelTests.CreateUser(hub, "testuser@example.com", "password123")
+	user2, err := safaTests.CreateUser(hub, "testuser@example.com", "password123")
 	require.NoError(t, err, "Failed to create test user")
 	user2Token, err := user2.NewAuthToken()
 	require.NoError(t, err, "Failed to create user2 auth token")
 
-	adminUser, err := beszelTests.CreateUserWithRole(hub, "admin@example.com", "password123", "admin")
+	adminUser, err := safaTests.CreateUserWithRole(hub, "admin@example.com", "password123", "admin")
 	require.NoError(t, err, "Failed to create admin user")
 	adminUserToken, err := adminUser.NewAuthToken()
 	require.NoError(t, err, "Failed to create admin auth token")
 
-	readOnlyUser, err := beszelTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
+	readOnlyUser, err := safaTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
 	require.NoError(t, err, "Failed to create readonly user")
 	readOnlyUserToken, err := readOnlyUser.NewAuthToken()
 	require.NoError(t, err, "Failed to create readonly user auth token")
 
-	superuser, err := beszelTests.CreateSuperuser(hub, "superuser@example.com", "password123")
+	superuser, err := safaTests.CreateSuperuser(hub, "superuser@example.com", "password123")
 	require.NoError(t, err, "Failed to create superuser")
 	superuserToken, err := superuser.NewAuthToken()
 	require.NoError(t, err, "Failed to create superuser auth token")
 
 	// Create test system
-	system, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	system, err := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  "test-system",
 		"users": []string{user.Id, readOnlyUser.Id},
 		"host":  "127.0.0.1",
 	})
 	require.NoError(t, err, "Failed to create test system")
-	otherSystem, err := beszelTests.CreateRecord(hub, "systems", map[string]any{
+	otherSystem, err := safaTests.CreateRecord(hub, "systems", map[string]any{
 		"name":  "other-system",
 		"users": []string{user.Id},
 		"host":  "127.0.0.2",
@@ -132,7 +132,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 
 	// Container details are only served for containers the system has reported
 	for id, systemID := range map[string]string{"0123456789ab": system.Id, "cdcdcdcdcdcd": otherSystem.Id} {
-		_, err = beszelTests.CreateRecord(hub, "containers", map[string]any{"id": id, "system": systemID, "name": id, "updated": time.Now().UnixMilli()})
+		_, err = safaTests.CreateRecord(hub, "containers", map[string]any{"id": id, "system": systemID, "name": id, "updated": time.Now().UnixMilli()})
 		require.NoError(t, err, "Failed to create test container")
 	}
 
@@ -140,12 +140,12 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		return hub.TestApp
 	}
 
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		// Auth Protected Routes - Should require authentication
 		{
 			Name:            "GET /config-yaml - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/config-yaml",
+			URL:             "/api/safa/config-yaml",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -153,7 +153,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /config-yaml - with user auth should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/config-yaml",
+			URL:    "/api/safa/config-yaml",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -164,7 +164,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /config-yaml - with admin auth should succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/config-yaml",
+			URL:    "/api/safa/config-yaml",
 			Headers: map[string]string{
 				"Authorization": adminUserToken,
 			},
@@ -175,7 +175,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /heartbeat-status - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/heartbeat-status",
+			URL:             "/api/safa/heartbeat-status",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -183,7 +183,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /heartbeat-status - with user auth should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/heartbeat-status",
+			URL:    "/api/safa/heartbeat-status",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -194,7 +194,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /heartbeat-status - with admin auth should succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/heartbeat-status",
+			URL:    "/api/safa/heartbeat-status",
 			Headers: map[string]string{
 				"Authorization": adminUserToken,
 			},
@@ -205,7 +205,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /test-heartbeat - with user auth should fail",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/test-heartbeat",
+			URL:    "/api/safa/test-heartbeat",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -216,7 +216,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /test-heartbeat - with admin auth should report disabled state",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/test-heartbeat",
+			URL:    "/api/safa/test-heartbeat",
 			Headers: map[string]string{
 				"Authorization": adminUserToken,
 			},
@@ -227,7 +227,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /universal-token - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/universal-token",
+			URL:             "/api/safa/universal-token",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -235,7 +235,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /universal-token - with auth should succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/universal-token",
+			URL:    "/api/safa/universal-token",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -246,7 +246,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /universal-token - enable permanent should succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/universal-token?enable=1&permanent=1&token=permanent-token-123",
+			URL:    "/api/safa/universal-token?enable=1&permanent=1&token=permanent-token-123",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -257,7 +257,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /universal-token - superuser should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/universal-token",
+			URL:    "/api/safa/universal-token",
 			Headers: map[string]string{
 				"Authorization": superuserToken,
 			},
@@ -270,7 +270,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /universal-token - with readonly auth should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/universal-token",
+			URL:    "/api/safa/universal-token",
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -281,7 +281,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /smart/refresh - missing system should fail 400 with user auth",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/smart/refresh",
+			URL:    "/api/safa/smart/refresh",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -292,7 +292,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /smart/refresh - with readonly auth should fail",
 			Method: http.MethodPost,
-			URL:    fmt.Sprintf("/api/beszel/smart/refresh?system=%s", system.Id),
+			URL:    fmt.Sprintf("/api/safa/smart/refresh?system=%s", system.Id),
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -303,7 +303,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /smart/refresh - non-user system should fail",
 			Method: http.MethodPost,
-			URL:    fmt.Sprintf("/api/beszel/smart/refresh?system=%s", system.Id),
+			URL:    fmt.Sprintf("/api/safa/smart/refresh?system=%s", system.Id),
 			Headers: map[string]string{
 				"Authorization": user2Token,
 			},
@@ -314,7 +314,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /smart/refresh - good user should pass validation",
 			Method: http.MethodPost,
-			URL:    fmt.Sprintf("/api/beszel/smart/refresh?system=%s", system.Id),
+			URL:    fmt.Sprintf("/api/safa/smart/refresh?system=%s", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -325,7 +325,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "POST /user-alerts - no auth should fail",
 			Method:          http.MethodPost,
-			URL:             "/api/beszel/user-alerts",
+			URL:             "/api/safa/user-alerts",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -339,7 +339,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /user-alerts - with auth should succeed",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/user-alerts",
+			URL:    "/api/safa/user-alerts",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -356,7 +356,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /user-alerts - readonly user can create own alert",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/user-alerts",
+			URL:    "/api/safa/user-alerts",
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -374,7 +374,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "DELETE /user-alerts - no auth should fail",
 			Method:          http.MethodDelete,
-			URL:             "/api/beszel/user-alerts",
+			URL:             "/api/safa/user-alerts",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -386,7 +386,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "DELETE /user-alerts - with auth should succeed",
 			Method: http.MethodDelete,
-			URL:    "/api/beszel/user-alerts",
+			URL:    "/api/safa/user-alerts",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -399,7 +399,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 			}),
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
 				// Create an alert to delete
-				beszelTests.CreateRecord(app, "alerts", map[string]any{
+				safaTests.CreateRecord(app, "alerts", map[string]any{
 					"name":   "CPU",
 					"system": system.Id,
 					"user":   user.Id,
@@ -411,7 +411,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "DELETE /user-alerts - readonly user can delete own alert",
 			Method: http.MethodDelete,
-			URL:    "/api/beszel/user-alerts",
+			URL:    "/api/safa/user-alerts",
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -422,7 +422,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 				"name": "CPU", "systems": []string{system.Id},
 			}),
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateRecord(app, "alerts", map[string]any{
+				safaTests.CreateRecord(app, "alerts", map[string]any{
 					"name": "CPU", "system": system.Id, "user": readOnlyUser.Id, "value": 80,
 				})
 			},
@@ -434,7 +434,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /containers/logs - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/containers/logs?system=test-system&container=abababababab",
+			URL:             "/api/safa/containers/logs?system=test-system&container=abababababab",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -442,7 +442,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /containers/logs - request for valid non-user system should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/containers/logs?system=%s&container=abababababab", system.Id),
+			URL:             fmt.Sprintf("/api/safa/containers/logs?system=%s&container=abababababab", system.Id),
 			ExpectedStatus:  404,
 			ExpectedContent: []string{"The requested resource wasn't found."},
 			TestAppFactory:  testAppFactory,
@@ -453,7 +453,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /containers/info - request for valid non-user system should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/containers/info?system=%s&container=abababababab", system.Id),
+			URL:             fmt.Sprintf("/api/safa/containers/info?system=%s&container=abababababab", system.Id),
 			ExpectedStatus:  404,
 			ExpectedContent: []string{"The requested resource wasn't found."},
 			TestAppFactory:  testAppFactory,
@@ -464,7 +464,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /containers/info - SHARE_ALL_SYSTEMS allows non-member user",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/containers/info?system=%s&container=0123456789ab", system.Id),
+			URL:             fmt.Sprintf("/api/safa/containers/info?system=%s&container=0123456789ab", system.Id),
 			ExpectedStatus:  500,
 			ExpectedContent: []string{"Something went wrong while processing your request."},
 			TestAppFactory:  testAppFactory,
@@ -481,7 +481,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - with auth but missing system param should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?container=abababababab",
+			URL:    "/api/safa/containers/logs?container=abababababab",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -492,7 +492,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - with auth but missing container param should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=test-system",
+			URL:    "/api/safa/containers/logs?system=test-system",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -503,7 +503,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - with auth but invalid system should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=invalid-system&container=0123456789ab",
+			URL:    "/api/safa/containers/logs?system=invalid-system&container=0123456789ab",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -514,7 +514,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - traversal container should fail validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=..%2F..%2Fversion",
+			URL:    "/api/safa/containers/logs?system=" + system.Id + "&container=..%2F..%2Fversion",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -525,7 +525,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/info - traversal container should fail validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/info?system=" + system.Id + "&container=../../version?x=",
+			URL:    "/api/safa/containers/info?system=" + system.Id + "&container=../../version?x=",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -536,7 +536,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/info - non-hex container should fail validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/info?system=" + system.Id + "&container=container_name",
+			URL:    "/api/safa/containers/info?system=" + system.Id + "&container=container_name",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -547,7 +547,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - good user should pass validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=0123456789ab",
+			URL:    "/api/safa/containers/logs?system=" + system.Id + "&container=0123456789ab",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -558,7 +558,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/info - good user should pass validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/info?system=" + system.Id + "&container=0123456789ab",
+			URL:    "/api/safa/containers/info?system=" + system.Id + "&container=0123456789ab",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -569,7 +569,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - full length ID of a reported container should pass validation",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=0123456789ab0000000000000000000000000000000000000000000000000000",
+			URL:    "/api/safa/containers/logs?system=" + system.Id + "&container=0123456789ab0000000000000000000000000000000000000000000000000000",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -580,7 +580,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - unreported container should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=abababababab",
+			URL:    "/api/safa/containers/logs?system=" + system.Id + "&container=abababababab",
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -591,7 +591,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/info - unreported container should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/info?system=" + system.Id + "&container=abababababab",
+			URL:    "/api/safa/containers/info?system=" + system.Id + "&container=abababababab",
 			Headers: map[string]string{
 				"Authorization": readOnlyUserToken,
 			},
@@ -602,7 +602,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /containers/logs - container of another system should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/containers/logs?system=" + system.Id + "&container=cdcdcdcdcdcd",
+			URL:    "/api/safa/containers/logs?system=" + system.Id + "&container=cdcdcdcdcdcd",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -614,7 +614,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /package-updates - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/package-updates?system=%s", system.Id),
+			URL:             fmt.Sprintf("/api/safa/package-updates?system=%s", system.Id),
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -622,7 +622,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /package-updates - missing system param should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/package-updates",
+			URL:    "/api/safa/package-updates",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -633,7 +633,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /package-updates - invalid system should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/package-updates?system=invalid-system",
+			URL:    "/api/safa/package-updates?system=invalid-system",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -644,7 +644,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /package-updates - request for valid non-user system should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/package-updates?system=%s", system.Id),
+			URL:             fmt.Sprintf("/api/safa/package-updates?system=%s", system.Id),
 			ExpectedStatus:  404,
 			ExpectedContent: []string{"The requested resource wasn't found."},
 			TestAppFactory:  testAppFactory,
@@ -655,7 +655,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /package-updates - good user should pass validation",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/package-updates?system=%s", system.Id),
+			URL:    fmt.Sprintf("/api/safa/package-updates?system=%s", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -667,7 +667,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /systemd/info - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/systemd/info?system=%s&service=nginx.service", system.Id),
+			URL:             fmt.Sprintf("/api/safa/systemd/info?system=%s&service=nginx.service", system.Id),
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -675,7 +675,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /systemd/info - request for valid non-user system should fail",
 			Method:          http.MethodGet,
-			URL:             fmt.Sprintf("/api/beszel/systemd/info?system=%s&service=nginx.service", system.Id),
+			URL:             fmt.Sprintf("/api/safa/systemd/info?system=%s&service=nginx.service", system.Id),
 			ExpectedStatus:  404,
 			ExpectedContent: []string{"The requested resource wasn't found."},
 			TestAppFactory:  testAppFactory,
@@ -686,7 +686,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/info - with auth but missing system param should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/systemd/info?service=nginx.service",
+			URL:    "/api/safa/systemd/info?service=nginx.service",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -697,7 +697,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/info - with auth but missing service param should fail",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/systemd/info?system=%s", system.Id),
+			URL:    fmt.Sprintf("/api/safa/systemd/info?system=%s", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -708,7 +708,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/info - with auth but invalid system should fail",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/systemd/info?system=invalid-system&service=nginx.service",
+			URL:    "/api/safa/systemd/info?system=invalid-system&service=nginx.service",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -719,7 +719,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/info - service not in systemd_services collection should fail",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/systemd/info?system=%s&service=notregistered.service", system.Id),
+			URL:    fmt.Sprintf("/api/safa/systemd/info?system=%s&service=notregistered.service", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -730,7 +730,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/info - with auth and existing service record should pass validation",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/systemd/info?system=%s&service=nginx.service", system.Id),
+			URL:    fmt.Sprintf("/api/safa/systemd/info?system=%s&service=nginx.service", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -738,7 +738,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 			ExpectedContent: []string{"Something went wrong while processing your request."},
 			TestAppFactory:  testAppFactory,
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateRecord(app, "systemd_services", map[string]any{
+				safaTests.CreateRecord(app, "systemd_services", map[string]any{
 					"system": system.Id,
 					"name":   "nginx.service",
 					"state":  0,
@@ -749,7 +749,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/logs - old agent without capability returns empty logs",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/systemd/logs?system=%s&service=nginx.service", system.Id),
+			URL:    fmt.Sprintf("/api/safa/systemd/logs?system=%s&service=nginx.service", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -757,7 +757,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 			ExpectedContent: []string{`"logs":""`},
 			TestAppFactory:  testAppFactory,
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateRecord(app, "systemd_services", map[string]any{
+				safaTests.CreateRecord(app, "systemd_services", map[string]any{
 					"system": system.Id,
 					"name":   "nginx.service",
 					"state":  0,
@@ -768,7 +768,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /systemd/logs - agent with battery and capability proceeds to fetch logs",
 			Method: http.MethodGet,
-			URL:    fmt.Sprintf("/api/beszel/systemd/logs?system=%s&service=nginx.service", system.Id),
+			URL:    fmt.Sprintf("/api/safa/systemd/logs?system=%s&service=nginx.service", system.Id),
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -776,7 +776,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 			ExpectedContent: []string{"Something went wrong while processing your request."},
 			TestAppFactory:  testAppFactory,
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateRecord(app, "systemd_services", map[string]any{
+				safaTests.CreateRecord(app, "systemd_services", map[string]any{
 					"system": system.Id,
 					"name":   "nginx.service",
 					"state":  0,
@@ -796,7 +796,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /getkey - no auth should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/getkey",
+			URL:             "/api/safa/getkey",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -804,7 +804,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /getkey - with auth should also succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/getkey",
+			URL:    "/api/safa/getkey",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -815,7 +815,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /info - should return the same as /getkey",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/info",
+			URL:    "/api/safa/info",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -826,7 +826,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /first-run - no auth should succeed",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/first-run",
+			URL:             "/api/safa/first-run",
 			ExpectedStatus:  200,
 			ExpectedContent: []string{"\"firstRun\":false"},
 			TestAppFactory:  testAppFactory,
@@ -834,7 +834,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /first-run - with auth should also succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/first-run",
+			URL:    "/api/safa/first-run",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -845,7 +845,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:            "GET /agent-connect - no auth should succeed (websocket upgrade fails but route is accessible)",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/agent-connect",
+			URL:             "/api/safa/agent-connect",
 			ExpectedStatus:  400,
 			ExpectedContent: []string{},
 			TestAppFactory:  testAppFactory,
@@ -853,7 +853,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /test-notification - invalid auth token should fail",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/test-notification",
+			URL:    "/api/safa/test-notification",
 			Body: jsonReader(map[string]any{
 				"url": "generic://127.0.0.1",
 			}),
@@ -867,7 +867,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "POST /user-alerts - invalid auth token should fail",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/user-alerts",
+			URL:    "/api/safa/user-alerts",
 			Headers: map[string]string{
 				"Authorization": "invalid-token",
 			},
@@ -884,7 +884,7 @@ func TestApiRoutesAuthentication(t *testing.T) {
 		{
 			Name:   "GET /update - shouldn't exist without CHECK_UPDATES env var",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/update",
+			URL:    "/api/safa/update",
 			Headers: map[string]string{
 				"Authorization": userToken,
 			},
@@ -900,23 +900,23 @@ func TestApiRoutesAuthentication(t *testing.T) {
 }
 
 func TestUniversalTokenEndpoint(t *testing.T) {
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 	defer hub.Cleanup()
 
 	userToken, err := user.NewAuthToken()
 	require.NoError(t, err, "Failed to create auth token")
 
-	otherUser, err := beszelTests.CreateUser(hub, "other@example.com", "password123")
+	otherUser, err := safaTests.CreateUser(hub, "other@example.com", "password123")
 	require.NoError(t, err, "Failed to create other user")
 	otherUserToken, err := otherUser.NewAuthToken()
 	require.NoError(t, err, "Failed to create other user auth token")
 
-	readOnlyUser, err := beszelTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
+	readOnlyUser, err := safaTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
 	require.NoError(t, err, "Failed to create readonly user")
 	readOnlyUserToken, err := readOnlyUser.NewAuthToken()
 	require.NoError(t, err, "Failed to create readonly user auth token")
 
-	superuser, err := beszelTests.CreateSuperuser(hub, "superuser@example.com", "password123")
+	superuser, err := safaTests.CreateSuperuser(hub, "superuser@example.com", "password123")
 	require.NoError(t, err, "Failed to create superuser")
 	superuserToken, err := superuser.NewAuthToken()
 	require.NoError(t, err, "Failed to create superuser auth token")
@@ -944,11 +944,11 @@ func TestUniversalTokenEndpoint(t *testing.T) {
 		}
 	}
 
-	const path = "/api/beszel/universal-token"
+	const path = "/api/safa/universal-token"
 	const token = "post-universal-token-123"
 
 	// scenarios share app state and run in order
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		{
 			Name:            "POST /universal-token - no auth should fail",
 			Method:          http.MethodPost,
@@ -1144,7 +1144,7 @@ func TestUniversalTokenEndpoint(t *testing.T) {
 
 func TestFirstUserCreation(t *testing.T) {
 	t.Run("CreateUserEndpoint available when no users exist", func(t *testing.T) {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		hub.StartHub()
@@ -1153,11 +1153,11 @@ func TestFirstUserCreation(t *testing.T) {
 			return hub.TestApp
 		}
 
-		scenarios := []beszelTests.ApiScenario{
+		scenarios := []safaTests.ApiScenario{
 			{
 				Name:   "POST /create-user - should be available when no users exist",
 				Method: http.MethodPost,
-				URL:    "/api/beszel/create-user",
+				URL:    "/api/safa/create-user",
 				Body: jsonReader(map[string]any{
 					"email":    "firstuser@example.com",
 					"password": "password123",
@@ -1187,7 +1187,7 @@ func TestFirstUserCreation(t *testing.T) {
 			{
 				Name:   "POST /create-user - should not be available when users exist",
 				Method: http.MethodPost,
-				URL:    "/api/beszel/create-user",
+				URL:    "/api/safa/create-user",
 				Body: jsonReader(map[string]any{
 					"email":    "firstuser@example.com",
 					"password": "password123",
@@ -1204,10 +1204,10 @@ func TestFirstUserCreation(t *testing.T) {
 	})
 
 	t.Run("CreateUserEndpoint not available when USER_EMAIL, USER_PASSWORD are set", func(t *testing.T) {
-		t.Setenv("BESZEL_HUB_USER_EMAIL", "me@example.com")
-		t.Setenv("BESZEL_HUB_USER_PASSWORD", "password123")
+		t.Setenv("SAFA_HUB_USER_EMAIL", "me@example.com")
+		t.Setenv("SAFA_HUB_USER_PASSWORD", "password123")
 
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		hub.StartHub()
@@ -1216,10 +1216,10 @@ func TestFirstUserCreation(t *testing.T) {
 			return hub.TestApp
 		}
 
-		scenario := beszelTests.ApiScenario{
+		scenario := safaTests.ApiScenario{
 			Name:            "POST /create-user - should not be available when USER_EMAIL, USER_PASSWORD are set",
 			Method:          http.MethodPost,
-			URL:             "/api/beszel/create-user",
+			URL:             "/api/safa/create-user",
 			ExpectedStatus:  404,
 			ExpectedContent: []string{"wasn't found"},
 			TestAppFactory:  testAppFactory,
@@ -1291,7 +1291,7 @@ func TestFirstUserBootstrapAtomicity(t *testing.T) {
 			started: make(chan struct{}),
 			release: make(chan struct{}),
 		}
-		parkedRequest := httptest.NewRequest(http.MethodPost, "/api/beszel/create-user", gated)
+		parkedRequest := httptest.NewRequest(http.MethodPost, "/api/safa/create-user", gated)
 		parkedRequest.Header.Set("Content-Type", "application/json")
 		parkedRecorder := httptest.NewRecorder()
 		parkedDone := make(chan struct{})
@@ -1332,7 +1332,7 @@ func TestFirstUserBootstrapAtomicity(t *testing.T) {
 
 func TestCreateUserEndpointAvailability(t *testing.T) {
 	t.Run("CreateUserEndpoint available when no users exist", func(t *testing.T) {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		// Ensure no users exist
@@ -1346,10 +1346,10 @@ func TestCreateUserEndpointAvailability(t *testing.T) {
 			return hub.TestApp
 		}
 
-		scenario := beszelTests.ApiScenario{
+		scenario := safaTests.ApiScenario{
 			Name:   "POST /create-user - should be available when no users exist",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/create-user",
+			URL:    "/api/safa/create-user",
 			Body: jsonReader(map[string]any{
 				"email":    "firstuser@example.com",
 				"password": "password123",
@@ -1368,11 +1368,11 @@ func TestCreateUserEndpointAvailability(t *testing.T) {
 	})
 
 	t.Run("CreateUserEndpoint not available when users exist", func(t *testing.T) {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		defer hub.Cleanup()
 
 		// Create a user first
-		_, err := beszelTests.CreateUser(hub, "existing@example.com", "password")
+		_, err := safaTests.CreateUser(hub, "existing@example.com", "password")
 		require.NoError(t, err)
 
 		hub.StartHub()
@@ -1381,10 +1381,10 @@ func TestCreateUserEndpointAvailability(t *testing.T) {
 			return hub.TestApp
 		}
 
-		scenario := beszelTests.ApiScenario{
+		scenario := safaTests.ApiScenario{
 			Name:   "POST /create-user - should not be available when users exist",
 			Method: http.MethodPost,
-			URL:    "/api/beszel/create-user",
+			URL:    "/api/safa/create-user",
 			Body: jsonReader(map[string]any{
 				"email":    "another@example.com",
 				"password": "password123",
@@ -1399,7 +1399,7 @@ func TestCreateUserEndpointAvailability(t *testing.T) {
 }
 
 func TestAutoLoginMiddleware(t *testing.T) {
-	var hubs []*beszelTests.TestHub
+	var hubs []*safaTests.TestHub
 
 	defer func() {
 		for _, hub := range hubs {
@@ -1410,17 +1410,17 @@ func TestAutoLoginMiddleware(t *testing.T) {
 	t.Setenv("AUTO_LOGIN", "user@test.com")
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		hubs = append(hubs, hub)
 		hub.StartHub()
 		return hub.TestApp
 	}
 
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		{
 			Name:            "GET /getkey - without auto login should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/getkey",
+			URL:             "/api/safa/getkey",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -1428,7 +1428,7 @@ func TestAutoLoginMiddleware(t *testing.T) {
 		{
 			Name:            "GET /getkey - with auto login should fail if no matching user",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/getkey",
+			URL:             "/api/safa/getkey",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -1436,12 +1436,12 @@ func TestAutoLoginMiddleware(t *testing.T) {
 		{
 			Name:            "GET /getkey - with auto login should succeed",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/getkey",
+			URL:             "/api/safa/getkey",
 			ExpectedStatus:  200,
 			ExpectedContent: []string{"\"key\":", "\"v\":"},
 			TestAppFactory:  testAppFactory,
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateUser(app, "user@test.com", "password123")
+				safaTests.CreateUser(app, "user@test.com", "password123")
 			},
 		},
 	}
@@ -1452,7 +1452,7 @@ func TestAutoLoginMiddleware(t *testing.T) {
 }
 
 func TestTrustedHeaderMiddleware(t *testing.T) {
-	var hubs []*beszelTests.TestHub
+	var hubs []*safaTests.TestHub
 
 	defer func() {
 		for _, hub := range hubs {
@@ -1460,20 +1460,20 @@ func TestTrustedHeaderMiddleware(t *testing.T) {
 		}
 	}()
 
-	t.Setenv("TRUSTED_AUTH_HEADER", "X-Beszel-Trusted")
+	t.Setenv("TRUSTED_AUTH_HEADER", "X-Safa-Trusted")
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		hubs = append(hubs, hub)
 		hub.StartHub()
 		return hub.TestApp
 	}
 
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		{
 			Name:            "GET /getkey - without trusted header should fail",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/getkey",
+			URL:             "/api/safa/getkey",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -1481,9 +1481,9 @@ func TestTrustedHeaderMiddleware(t *testing.T) {
 		{
 			Name:   "GET /getkey - with trusted header should fail if no matching user",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/getkey",
+			URL:    "/api/safa/getkey",
 			Headers: map[string]string{
-				"X-Beszel-Trusted": "user@test.com",
+				"X-Safa-Trusted": "user@test.com",
 			},
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
@@ -1492,15 +1492,15 @@ func TestTrustedHeaderMiddleware(t *testing.T) {
 		{
 			Name:   "GET /getkey - with trusted header should succeed",
 			Method: http.MethodGet,
-			URL:    "/api/beszel/getkey",
+			URL:    "/api/safa/getkey",
 			Headers: map[string]string{
-				"X-Beszel-Trusted": "user@test.com",
+				"X-Safa-Trusted": "user@test.com",
 			},
 			ExpectedStatus:  200,
 			ExpectedContent: []string{"\"key\":", "\"v\":"},
 			TestAppFactory:  testAppFactory,
 			BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-				beszelTests.CreateUser(app, "user@test.com", "password123")
+				safaTests.CreateUser(app, "user@test.com", "password123")
 			},
 		},
 	}
@@ -1511,7 +1511,7 @@ func TestTrustedHeaderMiddleware(t *testing.T) {
 }
 
 func TestTrustedHeaderProxyAllowlist(t *testing.T) {
-	var hubs []*beszelTests.TestHub
+	var hubs []*safaTests.TestHub
 
 	defer func() {
 		for _, hub := range hubs {
@@ -1520,7 +1520,7 @@ func TestTrustedHeaderProxyAllowlist(t *testing.T) {
 	}()
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		hubs = append(hubs, hub)
 		hub.StartHub()
 		return hub.TestApp
@@ -1561,21 +1561,21 @@ func TestTrustedHeaderProxyAllowlist(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("TRUSTED_AUTH_HEADER", "X-Beszel-Trusted")
+			t.Setenv("TRUSTED_AUTH_HEADER", "X-Safa-Trusted")
 			t.Setenv("TRUSTED_PROXY_IPS", tc.proxies)
 
-			scenario := beszelTests.ApiScenario{
+			scenario := safaTests.ApiScenario{
 				Name:   "GET /getkey - with trusted header",
 				Method: http.MethodGet,
-				URL:    "/api/beszel/getkey",
+				URL:    "/api/safa/getkey",
 				Headers: map[string]string{
-					"X-Beszel-Trusted": "user@test.com",
+					"X-Safa-Trusted": "user@test.com",
 				},
 				ExpectedStatus:  tc.expectedStatus,
 				ExpectedContent: tc.expectedContent,
 				TestAppFactory:  testAppFactory,
 				BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
-					beszelTests.CreateUser(app, "user@test.com", "password123")
+					safaTests.CreateUser(app, "user@test.com", "password123")
 				},
 			}
 			scenario.Test(t)
@@ -1584,7 +1584,7 @@ func TestTrustedHeaderProxyAllowlist(t *testing.T) {
 }
 
 func TestTrustedHeaderWithoutProxyWarning(t *testing.T) {
-	var hubs []*beszelTests.TestHub
+	var hubs []*safaTests.TestHub
 
 	defer func() {
 		for _, hub := range hubs {
@@ -1593,7 +1593,7 @@ func TestTrustedHeaderWithoutProxyWarning(t *testing.T) {
 	}()
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		hubs = append(hubs, hub)
 		hub.StartHub()
 		return hub.TestApp
@@ -1611,12 +1611,12 @@ func TestTrustedHeaderWithoutProxyWarning(t *testing.T) {
 		},
 		{
 			name:          "trusted header without allowlist",
-			env:           map[string]string{"TRUSTED_AUTH_HEADER": "X-Beszel-Trusted"},
-			expectWarning: []string{"TRUSTED_AUTH_HEADER is set without TRUSTED_PROXY_IPS", "header=X-Beszel-Trusted"},
+			env:           map[string]string{"TRUSTED_AUTH_HEADER": "X-Safa-Trusted"},
+			expectWarning: []string{"TRUSTED_AUTH_HEADER is set without TRUSTED_PROXY_IPS", "header=X-Safa-Trusted"},
 		},
 		{
 			name:       "trusted header with allowlist",
-			env:        map[string]string{"TRUSTED_AUTH_HEADER": "X-Beszel-Trusted", "TRUSTED_PROXY_IPS": "10.0.0.5"},
+			env:        map[string]string{"TRUSTED_AUTH_HEADER": "X-Safa-Trusted", "TRUSTED_PROXY_IPS": "10.0.0.5"},
 			expectNone: []string{"TRUSTED_AUTH_HEADER"},
 		},
 	}
@@ -1632,7 +1632,7 @@ func TestTrustedHeaderWithoutProxyWarning(t *testing.T) {
 			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelWarn})))
 			t.Cleanup(func() { slog.SetDefault(previous) })
 
-			scenario := beszelTests.ApiScenario{
+			scenario := safaTests.ApiScenario{
 				Name:            "GET /api/health",
 				Method:          http.MethodGet,
 				URL:             "/api/health",
@@ -1654,7 +1654,7 @@ func TestTrustedHeaderWithoutProxyWarning(t *testing.T) {
 }
 
 func TestTrustedHeaderUnknownUserWarning(t *testing.T) {
-	var hubs []*beszelTests.TestHub
+	var hubs []*safaTests.TestHub
 
 	defer func() {
 		for _, hub := range hubs {
@@ -1662,10 +1662,10 @@ func TestTrustedHeaderUnknownUserWarning(t *testing.T) {
 		}
 	}()
 
-	t.Setenv("TRUSTED_AUTH_HEADER", "X-Beszel-Trusted")
+	t.Setenv("TRUSTED_AUTH_HEADER", "X-Safa-Trusted")
 
 	testAppFactory := func(t testing.TB) *pbTests.TestApp {
-		hub, _ := beszelTests.NewTestHub(t.TempDir())
+		hub, _ := safaTests.NewTestHub(t.TempDir())
 		hubs = append(hubs, hub)
 		hub.StartHub()
 		return hub.TestApp
@@ -1727,10 +1727,10 @@ func TestTrustedHeaderUnknownUserWarning(t *testing.T) {
 
 			headers := map[string]string{}
 			if tc.headerEmail != "" {
-				headers["X-Beszel-Trusted"] = tc.headerEmail
+				headers["X-Safa-Trusted"] = tc.headerEmail
 			}
 
-			scenario := beszelTests.ApiScenario{
+			scenario := safaTests.ApiScenario{
 				Name:            tc.method + " " + tc.url,
 				Method:          tc.method,
 				URL:             tc.url,
@@ -1741,7 +1741,7 @@ func TestTrustedHeaderUnknownUserWarning(t *testing.T) {
 				BeforeTestFunc: func(t testing.TB, app *pbTests.TestApp, e *core.ServeEvent) {
 					if tc.createUser {
 						// the users collection only authenticates verified users
-						user, err := beszelTests.CreateUser(app, tc.headerEmail, "password123")
+						user, err := safaTests.CreateUser(app, tc.headerEmail, "password123")
 						require.NoError(t, err)
 						user.SetVerified(true)
 						require.NoError(t, app.Save(user))
@@ -1764,12 +1764,12 @@ func TestTrustedHeaderUnknownUserWarning(t *testing.T) {
 func TestUpdateEndpoint(t *testing.T) {
 	t.Setenv("CHECK_UPDATES", "true")
 
-	hub, _ := beszelTests.NewTestHub(t.TempDir())
+	hub, _ := safaTests.NewTestHub(t.TempDir())
 	defer hub.Cleanup()
 	hub.StartHub()
 
 	// Create test user and get auth token
-	// user, err := beszelTests.CreateUser(hub, "testuser@example.com", "password123")
+	// user, err := safaTests.CreateUser(hub, "testuser@example.com", "password123")
 	// require.NoError(t, err, "Failed to create test user")
 	// userToken, err := user.NewAuthToken()
 
@@ -1777,11 +1777,11 @@ func TestUpdateEndpoint(t *testing.T) {
 		return hub.TestApp
 	}
 
-	scenarios := []beszelTests.ApiScenario{
+	scenarios := []safaTests.ApiScenario{
 		{
 			Name:            "update endpoint shouldn't work without auth",
 			Method:          http.MethodGet,
-			URL:             "/api/beszel/update",
+			URL:             "/api/safa/update",
 			ExpectedStatus:  401,
 			ExpectedContent: []string{"requires valid"},
 			TestAppFactory:  testAppFactory,
@@ -1790,7 +1790,7 @@ func TestUpdateEndpoint(t *testing.T) {
 		// {
 		// 	Name:   "GET /update - with valid auth should succeed",
 		// 	Method: http.MethodGet,
-		// 	URL:    "/api/beszel/update",
+		// 	URL:    "/api/safa/update",
 		// 	Headers: map[string]string{
 		// 		"Authorization": userToken,
 		// 	},
@@ -1809,7 +1809,7 @@ func TestGetInfoConcurrentWithGetSSHKey(t *testing.T) {
 	hub, handler := firstUserTestMux(t)
 	t.Cleanup(hub.Cleanup)
 
-	user, err := beszelTests.CreateUserWithRole(hub, "user@example.com", "password123", "user")
+	user, err := safaTests.CreateUserWithRole(hub, "user@example.com", "password123", "user")
 	require.NoError(t, err)
 	token, err := user.NewAuthToken()
 	require.NoError(t, err)
@@ -1827,7 +1827,7 @@ func TestGetInfoConcurrentWithGetSSHKey(t *testing.T) {
 		}(i)
 		go func(i int) {
 			defer wg.Done()
-			req := httptest.NewRequest(http.MethodGet, "/api/beszel/info", nil)
+			req := httptest.NewRequest(http.MethodGet, "/api/safa/info", nil)
 			req.Header.Set("Authorization", token)
 			recorder := httptest.NewRecorder()
 			handler.ServeHTTP(recorder, req)

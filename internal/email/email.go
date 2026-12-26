@@ -1,4 +1,4 @@
-// Package email renders Beszel's HTML emails.
+// Package email renders Safa's HTML emails.
 package email
 
 import (
@@ -40,7 +40,7 @@ type block struct {
 // RenderAlert renders the HTML body of an alert email.
 func RenderAlert(a Alert) (string, error) {
 	if a.LinkText == "" {
-		a.LinkText = "Open Beszel"
+		a.LinkText = "Open Safa"
 	}
 	var sb strings.Builder
 	err := alertTemplate.Execute(&sb, struct {
@@ -78,7 +78,7 @@ func messageBlocks(message string) []block {
 }
 
 // BindAuthEmails restyles PocketBase's auth emails (verification, password
-// reset, email change, OTP and login alert) with the Beszel layout.
+// reset, email change, OTP and login alert) with the Safa layout.
 func BindAuthEmails(app core.App) {
 	app.OnMailerRecordVerificationSend().BindFunc(restyleAuthEmail)
 	app.OnMailerRecordPasswordResetSend().BindFunc(restyleAuthEmail)
@@ -96,7 +96,7 @@ func restyleAuthEmail(e *core.MailerRecordEvent) error {
 	return e.Next()
 }
 
-// wrapPocketBaseHTML replaces PocketBase's mail layout with the Beszel layout,
+// wrapPocketBaseHTML replaces PocketBase's mail layout with the Safa layout,
 // keeping the (possibly admin-customized) template content inside <body>.
 func wrapPocketBaseHTML(title, pbHTML string) (string, bool) {
 	start := strings.Index(pbHTML, "<body>")

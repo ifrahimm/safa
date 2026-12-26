@@ -16,7 +16,7 @@ import (
 )
 
 func TestAgentCancellationReleasesListener(t *testing.T) {
-	t.Setenv("BESZEL_AGENT_HUB_URL", "")
+	t.Setenv("SAFA_AGENT_HUB_URL", "")
 	opts := createTestServerOptions(t)
 	for range 2 {
 		a := createTestAgent(t)
@@ -42,8 +42,8 @@ func TestAgentCancellationJoinsReconnect(t *testing.T) {
 		http.Error(w, "unavailable", http.StatusServiceUnavailable)
 	}))
 	defer hub.Close()
-	t.Setenv("BESZEL_AGENT_HUB_URL", hub.URL)
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", hub.URL)
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 	a := createTestAgent(t)
 	opts := createTestServerOptions(t)
 	_, key, err := ed25519.GenerateKey(nil)
@@ -113,8 +113,8 @@ func TestAgentCancellationDuringHandshake(t *testing.T) {
 		<-r.Context().Done()
 	}))
 	defer hub.Close()
-	t.Setenv("BESZEL_AGENT_HUB_URL", hub.URL)
-	t.Setenv("BESZEL_AGENT_TOKEN", "test-token")
+	t.Setenv("SAFA_AGENT_HUB_URL", hub.URL)
+	t.Setenv("SAFA_AGENT_TOKEN", "test-token")
 	a := createTestAgent(t)
 	opts := createTestServerOptions(t)
 	ctx, cancel := context.WithCancel(t.Context())

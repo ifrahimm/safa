@@ -8,21 +8,21 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // rebootTestSetup creates a system shared by two users who both have email and a Reboot alert.
-func rebootTestSetup(t *testing.T) (*beszelTests.TestHub, *core.Record, [2]*core.Record) {
+func rebootTestSetup(t *testing.T) (*safaTests.TestHub, *core.Record, [2]*core.Record) {
 	t.Helper()
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 	t.Cleanup(hub.Cleanup)
-	other, err := beszelTests.CreateUser(hub, "other@example.com", "password")
+	other, err := safaTests.CreateUser(hub, "other@example.com", "password")
 	require.NoError(t, err)
 
 	// "paused" avoids spawning a background updater goroutine
-	systems, err := beszelTests.CreateSystems(hub, 1, user.Id, "paused")
+	systems, err := safaTests.CreateSystems(hub, 1, user.Id, "paused")
 	require.NoError(t, err)
 	system := systems[0]
 	system.Set("users", []string{user.Id, other.Id})
@@ -39,7 +39,7 @@ func rebootTestSetup(t *testing.T) (*beszelTests.TestHub, *core.Record, [2]*core
 		}
 		settings.Set("settings", `{"emails":["test@example.com"],"webhooks":[]}`)
 		require.NoError(t, hub.Save(settings))
-		_, err = beszelTests.CreateRecord(hub, "alerts", map[string]any{
+		_, err = safaTests.CreateRecord(hub, "alerts", map[string]any{
 			"name": "Reboot", "system": system.Id, "user": u.Id,
 		})
 		require.NoError(t, err)
@@ -47,7 +47,7 @@ func rebootTestSetup(t *testing.T) (*beszelTests.TestHub, *core.Record, [2]*core
 	return hub, system, users
 }
 
-func rebootHistory(t *testing.T, hub *beszelTests.TestHub, userID string) []*core.Record {
+func rebootHistory(t *testing.T, hub *safaTests.TestHub, userID string) []*core.Record {
 	t.Helper()
 	records, err := hub.FindAllRecords("alerts_history", dbx.HashExp{"name": "Reboot", "user": userID})
 	require.NoError(t, err)
@@ -73,7 +73,7 @@ func TestRebootAlertNotifiesEachUser(t *testing.T) {
 func TestRebootAlertQuietHours(t *testing.T) {
 	hub, system, users := rebootTestSetup(t)
 	now := time.Now().UTC()
-	_, err := beszelTests.CreateRecord(hub, "quiet_hours", map[string]any{
+	_, err := safaTests.CreateRecord(hub, "quiet_hours", map[string]any{
 		"user": users[0].Id, "system": system.Id, "type": "one-time",
 		"start": now.Add(-time.Hour), "end": now.Add(time.Hour),
 	})

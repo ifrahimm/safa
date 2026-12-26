@@ -9,13 +9,13 @@ import (
 	"testing"
 
 	"ganigeorgiev.com/pocketbase/dbx"
-	"github.com/henrygd/beszel/internal/alerts"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/alerts"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
 func TestPersistedWebhooksUseCurrentOwnerRole(t *testing.T) {
-	hub, user := beszelTests.GetHubWithUser(t)
+	hub, user := safaTests.GetHubWithUser(t)
 	defer hub.Cleanup()
 	am := alerts.NewTestAlertManagerWithoutWorker(hub)
 

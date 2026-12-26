@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "zone-gojo",
+      "kind": "zone",
+      "position": {
+        "x": 360,
+        "y": 0
+      },
+      "size": {
+        "width": 1360,
+        "height": 876
+      },
+      "data": {
+        "label": "Gojo",
+        "color": "blue"
+      }
+    },
+    {
+      "id": "user",
+      "kind": "node",
+      "position": {
+        "x": 0,
+        "y": 396
+      },
+      "data": {
+        "label": "User",
+        "type": "external",
+        "icon": "user"
+      }
+    },
+    {
+      "id": "sukuna",
+      "kind": "node",
+      "position": {
+        "x": 1880,
+        "y": 396
+      },
+      "data": {
+        "label": "Sukuna",
+        "type": "system",
+        "sublabel": "192.168.1.4 · Media",
+        "icon": "server",
+        "binding": {
+          "kind": "system",
+          "systemId": "8ngpea2rids2251"
+        }
+      }
+    },
+    {
+      "id": "gojo-host",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 192
+      },
+      "data": {
+        "label": "Gojo",
+        "type": "system",
+        "sublabel": "192.168.1.3 · Arch Linux",
+        "icon": "server",
+        "binding": {
+          "kind": "system",
+          "systemId": "1kcwdttaueajial"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "caddy",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 332
+      },
+      "data": {
+        "label": "Caddy",
+        "type": "backend",
+        "sublabel": "192.168.1.3 · :80/:443",
+        "icon": "network",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "caddy"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "tailscale",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 554
+      },
+      "data": {
+        "label": "Tailscale",
+        "type": "security",
+        "sublabel": "100.64.0.2 · Serve",
+        "icon": "shield"
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "headscale",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 40
+      },
+      "data": {
+        "label": "Headscale",
+        "type": "security",
+        "sublabel": "Control · :8080 · DERP :3478",
+        "icon": "lock",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "headscale"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "blocky",
+      "kind": "node",
+      "position": {
+        "x": 40,
+        "y": 694
+      },
+      "data": {
+        "label": "Blocky",
+        "type": "backend",
+        "sublabel": "DNS · :53 · Host Network",
+        "icon": "network",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "blocky"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "anubis",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 180
+      },
+      "data": {
+        "label": "Anubis",
+        "type": "security",
+        "sublabel": "Bot Firewall · :8923",
+        "icon": "shield",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "anubis"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "forgejo",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 180
+      },
+      "data": {
+        "label": "Forgejo",
+        "type": "backend",
+        "sublabel": "Git · :3000",
+        "icon": "box",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "forgejo"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "runner",
+      "kind": "node",
+      "position": {
+        "x": 1120,
+        "y": 180
+      },
+      "data": {
+        "label": "ForgejoRunner",
+        "type": "backend",
+        "sublabel": "CI · User Unit",
+        "icon": "workflow"
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "pocket-id",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 320
+      },
+      "data": {
+        "label": "Pocket ID",
+        "type": "security",
+        "sublabel": "OIDC · :1411",
+        "icon": "lock",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "pocket-id"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "openclaw",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 472
+      },
+      "data": {
+        "label": "OpenClaw",
+        "type": "backend",
+        "sublabel": "Gateway · :18789",
+        "icon": "workflow",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "openclaw"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "immich",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 612
+      },
+      "data": {
+        "label": "Immich",
+        "type": "backend",
+        "sublabel": "Photos · :2283",
+        "icon": "eye",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "immich-server"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "immich-db",
+      "kind": "node",
+      "position": {
+        "x": 760,
+        "y": 612
+      },
+      "data": {
+        "label": "ImmichDB",
+        "type": "database",
+        "sublabel": "Postgres 14 · Valkey 9",
+        "icon": "database",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "immich-db"
+        }
+      },
+      "parentId": "zone-gojo"
+    },
+    {
+      "id": "portfolio",
+      "kind": "node",
+      "position": {
+        "x": 400,
+        "y": 752
+      },
+      "data": {
+        "label": "Portfolio",
+        "type": "backend",
+        "sublabel": "Astro · :4321",
+        "icon": "globe",
+        "binding": {
+          "kind": "container",
+          "systemId": "1kcwdttaueajial",
+          "containerName": "portfolio"
+        }
+      },
+      "parentId": "zone-gojo"
+    }
+  ],
+  "edges": [
+    {
+      "id": "user-caddy",
+      "source": "user",
+      "target": "caddy",
+      "style": "emphasis",
+      "label": "HTTPS"
+    },
+    {
+      "id": "user-tailscale",
+      "source": "user",
+      "target": "tailscale",
+      "style": "emphasis",
+      "label": "Tailnet"
+    },
+    {
+      "id": "user-blocky",
+      "source": "user",
+      "target": "blocky",
+      "style": "default",
+      "label": "DNS :53"
+    },
+    {
+      "id": "caddy-anubis",
+      "source": "caddy",
+      "target": "anubis",
+      "style": "default",
+      "label": "Git"
+    },
+    {
+      "id": "anubis-forgejo",
+      "source": "anubis",
+      "target": "forgejo",
+      "style": "default",
+      "label": "Allowed"
+    },
+    {
+      "id": "forgejo-runner",
+      "source": "forgejo",
+      "target": "runner",
+      "style": "default",
+      "label": "CI Jobs"
+    },
+    {
+      "id": "caddy-pocketid",
+      "source": "caddy",
+      "target": "pocket-id",
+      "style": "default",
+      "label": "OIDC"
+    },
+    {
+      "id": "caddy-openclaw",
+      "source": "caddy",
+      "target": "openclaw",
+      "style": "default",
+      "label": "Chat"
+    },
+    {
+      "id": "caddy-immich",
+      "source": "caddy",
+      "target": "immich",
+      "style": "default",
+      "label": "Photos"
+    },
+    {
+      "id": "caddy-portfolio",
+      "source": "caddy",
+      "target": "portfolio",
+      "style": "default",
+      "label": "Site"
+    },
+    {
+      "id": "caddy-headscale",
+      "source": "caddy",
+      "target": "headscale",
+      "style": "default",
+      "label": "Panel"
+    },
+    {
+      "id": "caddy-sukuna",
+      "source": "caddy",
+      "target": "sukuna",
+      "style": "default",
+      "label": "Proxy · Tailnet Apps"
+    },
+    {
+      "id": "tailscale-openclaw",
+      "source": "tailscale",
+      "target": "openclaw",
+      "style": "default",
+      "label": "443/8443"
+    },
+    {
+      "id": "tailscale-sukuna",
+      "source": "tailscale",
+      "target": "sukuna",
+      "style": "default",
+      "label": "Media :8096"
+    },
+    {
+      "id": "immich-immich-db",
+      "source": "immich",
+      "target": "immich-db",
+      "style": "default",
+      "label": "SQL"
+    }
+  ]
+}

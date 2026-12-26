@@ -14,12 +14,12 @@ import (
 )
 
 // TestDnfIntegrationSkipsUnreadableRepo runs the agent check against the
-// system dnf. It is skipped unless BESZEL_DNF_INTEGRATION=1. The machine must
+// system dnf. It is skipped unless SAFA_DNF_INTEGRATION=1. The machine must
 // already be set up so that a plain `dnf -C check-update` fails because a repo
 // cannot be read, which is the CloudLinux case in #2928.
 func TestDnfIntegrationSkipsUnreadableRepo(t *testing.T) {
-	if os.Getenv("BESZEL_DNF_INTEGRATION") != "1" {
-		t.Skip("set BESZEL_DNF_INTEGRATION=1 to run against the system dnf")
+	if os.Getenv("SAFA_DNF_INTEGRATION") != "1" {
+		t.Skip("set SAFA_DNF_INTEGRATION=1 to run against the system dnf")
 	}
 	if _, err := exec.LookPath("dnf"); err != nil {
 		t.Fatal("dnf is not installed")

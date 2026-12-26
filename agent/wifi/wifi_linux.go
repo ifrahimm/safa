@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/system"
 	"github.com/mdlayher/genetlink"
 	"github.com/mdlayher/netlink"
 	native "github.com/mdlayher/wifi"

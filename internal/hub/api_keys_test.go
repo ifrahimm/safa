@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
-	beszelTests "github.com/henrygd/beszel/internal/tests"
+	safaTests "github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
@@ -32,7 +32,7 @@ func apiKeysRequest(handler http.Handler, method, path, token string, body any) 
 
 func createApiKeyForTest(t *testing.T, handler http.Handler, sessionToken string, duration int64) string {
 	t.Helper()
-	res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", sessionToken, map[string]any{"duration": duration})
+	res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", sessionToken, map[string]any{"duration": duration})
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 	var data struct {
 		Token   string `json:"token"`
@@ -50,35 +50,35 @@ func TestApiKeys(t *testing.T) {
 	hub, handler := firstUserTestMux(t)
 	t.Cleanup(hub.Cleanup)
 
-	user, err := beszelTests.CreateUserWithRole(hub, "user@example.com", "password123", "user")
+	user, err := safaTests.CreateUserWithRole(hub, "user@example.com", "password123", "user")
 	require.NoError(t, err)
 	// the users authRule requires verified=true for auth-refresh
 	user.SetVerified(true)
 	require.NoError(t, hub.Save(user))
-	readonly, err := beszelTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
+	readonly, err := safaTests.CreateUserWithRole(hub, "readonly@example.com", "password123", "readonly")
 	require.NoError(t, err)
-	superuser, err := beszelTests.CreateSuperuser(hub, "superuser@example.com", "password123")
+	superuser, err := safaTests.CreateSuperuser(hub, "superuser@example.com", "password123")
 	require.NoError(t, err)
 
 	sessionToken, err := user.NewAuthToken()
 	require.NoError(t, err)
 
 	t.Run("requires auth", func(t *testing.T) {
-		res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", "", map[string]any{"duration": 3600})
+		res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", "", map[string]any{"duration": 3600})
 		require.Equal(t, http.StatusUnauthorized, res.Code)
-		res = apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys/revoke", "", nil)
+		res = apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys/revoke", "", nil)
 		require.Equal(t, http.StatusUnauthorized, res.Code)
 	})
 
 	t.Run("rejects invalid durations", func(t *testing.T) {
 		for _, duration := range []int64{0, -1, 60, 367 * 24 * 3600} {
-			res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", sessionToken, map[string]any{"duration": duration})
+			res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", sessionToken, map[string]any{"duration": duration})
 			require.Equal(t, http.StatusBadRequest, res.Code, "duration %d", duration)
 		}
 	})
 
 	t.Run("no expiry", func(t *testing.T) {
-		res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", sessionToken, map[string]any{"noExpiry": true})
+		res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", sessionToken, map[string]any{"noExpiry": true})
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		var data struct {
 			Token   string `json:"token"`
@@ -93,14 +93,14 @@ func TestApiKeys(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, exp.After(time.Now().Add(99*365*24*time.Hour)), "exp %v", exp)
 
-		res = apiKeysRequest(handler, http.MethodGet, "/api/beszel/info", data.Token, nil)
+		res = apiKeysRequest(handler, http.MethodGet, "/api/safa/info", data.Token, nil)
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 	})
 
 	t.Run("rejects superusers", func(t *testing.T) {
 		superuserToken, err := superuser.NewAuthToken()
 		require.NoError(t, err)
-		res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", superuserToken, map[string]any{"duration": 3600})
+		res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", superuserToken, map[string]any{"duration": 3600})
 		require.Equal(t, http.StatusForbidden, res.Code)
 	})
 
@@ -113,7 +113,7 @@ func TestApiKeys(t *testing.T) {
 	t.Run("key authenticates as the user and can't be refreshed or mint keys", func(t *testing.T) {
 		apiKey := createApiKeyForTest(t, handler, sessionToken, 30*24*3600)
 
-		res := apiKeysRequest(handler, http.MethodGet, "/api/beszel/info", apiKey, nil)
+		res := apiKeysRequest(handler, http.MethodGet, "/api/safa/info", apiKey, nil)
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 
 		// auth-refresh returns the same static token instead of a refreshable one
@@ -125,22 +125,22 @@ func TestApiKeys(t *testing.T) {
 		require.NoError(t, json.Unmarshal(res.Body.Bytes(), &refreshed))
 		require.Equal(t, apiKey, refreshed.Token)
 
-		res = apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", apiKey, map[string]any{"duration": 3600})
+		res = apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", apiKey, map[string]any{"duration": 3600})
 		require.Equal(t, http.StatusForbidden, res.Code)
-		res = apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys/revoke", apiKey, nil)
+		res = apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys/revoke", apiKey, nil)
 		require.Equal(t, http.StatusForbidden, res.Code)
 
 		// impersonation tokens are static too
 		impersonateToken, err := user.NewStaticAuthToken(time.Hour)
 		require.NoError(t, err)
-		res = apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys", impersonateToken, map[string]any{"duration": 3600})
+		res = apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys", impersonateToken, map[string]any{"duration": 3600})
 		require.Equal(t, http.StatusForbidden, res.Code)
 	})
 
 	t.Run("revoke invalidates existing tokens and returns a working session", func(t *testing.T) {
 		apiKey := createApiKeyForTest(t, handler, sessionToken, 3600)
 
-		res := apiKeysRequest(handler, http.MethodPost, "/api/beszel/api-keys/revoke", sessionToken, nil)
+		res := apiKeysRequest(handler, http.MethodPost, "/api/safa/api-keys/revoke", sessionToken, nil)
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		var data struct {
 			Token string `json:"token"`
@@ -149,11 +149,11 @@ func TestApiKeys(t *testing.T) {
 		require.NotEmpty(t, data.Token)
 
 		for _, oldToken := range []string{apiKey, sessionToken} {
-			res = apiKeysRequest(handler, http.MethodGet, "/api/beszel/info", oldToken, nil)
+			res = apiKeysRequest(handler, http.MethodGet, "/api/safa/info", oldToken, nil)
 			require.Equal(t, http.StatusUnauthorized, res.Code)
 		}
 
-		res = apiKeysRequest(handler, http.MethodGet, "/api/beszel/info", data.Token, nil)
+		res = apiKeysRequest(handler, http.MethodGet, "/api/safa/info", data.Token, nil)
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 		// the new session token can create keys again
 		createApiKeyForTest(t, handler, data.Token, 3600)

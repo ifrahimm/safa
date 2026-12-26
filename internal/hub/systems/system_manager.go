@@ -7,15 +7,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel/internal/hub/ws"
+	"github.com/ifrahimm/safa/internal/hub/ws"
 
-	"github.com/henrygd/beszel/internal/entities/monitor"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/hub/expirymap"
+	"github.com/ifrahimm/safa/internal/entities/monitor"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/hub/expirymap"
 
-	"github.com/henrygd/beszel/internal/common"
+	"github.com/ifrahimm/safa/internal/common"
 
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -423,7 +423,7 @@ func (sm *SystemManager) createSSHClientConfig() error {
 			MACs:         common.DefaultMACs,
 		},
 		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
-		ClientVersion:   fmt.Sprintf("SSH-2.0-%s_%s", beszel.AppName, beszel.Version),
+		ClientVersion:   fmt.Sprintf("SSH-2.0-%s_%s", safa.AppName, safa.Version),
 		Timeout:         sessionTimeout,
 	}
 	return nil

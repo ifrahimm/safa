@@ -5,4 +5,4 @@ import { createContext } from "react"
  * chart in a sheet doesn't open tooltips on the page charts behind it. Kept dependency-free so
  * generic UI primitives can provide it without importing chart or store modules.
  */
-export const ChartSyncGroup = createContext("beszel")
+export const ChartSyncGroup = createContext("safa")

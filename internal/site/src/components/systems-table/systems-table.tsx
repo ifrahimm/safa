@@ -90,7 +90,7 @@ export default function SystemsTable() {
 	const [statusFilter, setStatusFilter] = useState<StatusFilter>(
 		() =>
 			$userSettings.get().statusFilter ??
-			(JSON.parse(localStorage.getItem("besz-statusFilter") || "null") as StatusFilter | null) ??
+			(JSON.parse(localStorage.getItem("safa-statusFilter") || "null") as StatusFilter | null) ??
 			"all"
 	)
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -131,7 +131,7 @@ export default function SystemsTable() {
 			const next = value as StatusFilter
 			setStatusFilter(next)
 			resetPageIndex()
-			localStorage.setItem("besz-statusFilter", JSON.stringify(next))
+			localStorage.setItem("safa-statusFilter", JSON.stringify(next))
 			$userSettings.setKey("statusFilter", next)
 			queueUserSettings({ statusFilter: next })
 		},
@@ -141,7 +141,7 @@ export default function SystemsTable() {
 	const handleViewModeChange = useCallback((view: string) => {
 		const next = view as ViewMode
 		setViewMode(next)
-		localStorage.setItem("besz-viewMode", JSON.stringify(next))
+		localStorage.setItem("safa-viewMode", JSON.stringify(next))
 		$userSettings.setKey("viewMode", next)
 		queueUserSettings({ viewMode: next })
 	}, [])
@@ -232,7 +232,7 @@ export default function SystemsTable() {
 	const [viewMode, setViewMode] = useState<ViewMode>(
 		() =>
 			$userSettings.get().viewMode ??
-			(JSON.parse(localStorage.getItem("besz-viewMode") || "null") as ViewMode | null) ??
+			(JSON.parse(localStorage.getItem("safa-viewMode") || "null") as ViewMode | null) ??
 			// show grid view on mobile if there are less than 200 systems (looks better but table is more efficient)
 			(window.innerWidth < 1024 && filteredData.length < 200 ? "grid" : "table")
 	)

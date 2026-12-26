@@ -7,11 +7,11 @@ body:
     attributes:
       label: Welcome!
       description: |
-        The issue tracker is for reporting bugs and feature requests only. For end-user related support questions, please use the **[GitHub Discussions](https://github.com/henrygd/beszel/discussions)** instead
+        The issue tracker is for reporting bugs and feature requests only. For end-user related support questions, please use the **[GitHub Discussions](https://github.com/ifrahimm/safa/discussions)** instead
 
         Please note:
-        - For **Bug reports**, use the [Bug Form](https://github.com/henrygd/beszel/issues/new?template=bug_report.yml).
-        - Any requests for new translations should be requested within the [crowdin project](https://crowdin.com/project/beszel).
+        - For **Bug reports**, use the [Bug Form](https://github.com/ifrahimm/safa/issues/new?template=bug_report.yml).
+        - Any requests for new translations should be requested within the [crowdin project](https://crowdin.com/project/safa).
         - Create one issue per feature request. This helps us keep track of requests and prioritize them accordingly.
         - Feature requests that don't follow this template (for example, removed sections or vague descriptions) may be closed without review.
 
@@ -25,7 +25,7 @@ body:
     id: component
     attributes:
       label: Component
-      description: Which part of Beszel is this about?
+      description: Which part of Safa is this about?
       options:
         - Hub
         - Agent

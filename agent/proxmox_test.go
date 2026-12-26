@@ -14,9 +14,9 @@ import (
 	"time"
 
 	"github.com/fxamacker/cbor/v2"
-	"github.com/henrygd/beszel/agent/pve"
-	"github.com/henrygd/beszel/internal/common"
-	"github.com/henrygd/beszel/internal/entities/proxmox"
+	"github.com/ifrahimm/safa/agent/pve"
+	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/proxmox"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -137,12 +137,12 @@ func TestNewProxmoxManagerEnv(t *testing.T) {
 		assert.Nil(t, newProxmoxManager())
 	})
 	t.Run("invalid url", func(t *testing.T) {
-		t.Setenv("PROXMOX_TOKEN", "root@pam!beszel=secret")
+		t.Setenv("PROXMOX_TOKEN", "root@pam!safa=secret")
 		t.Setenv("PROXMOX_URL", "ftp://pve")
 		assert.Nil(t, newProxmoxManager())
 	})
 	t.Run("valid with prefix and node", func(t *testing.T) {
-		t.Setenv("BESZEL_AGENT_PROXMOX_TOKEN", "root@pam!beszel=secret")
+		t.Setenv("SAFA_AGENT_PROXMOX_TOKEN", "root@pam!safa=secret")
 		t.Setenv("PROXMOX_NODE", " pve2 ")
 		pm := newProxmoxManager()
 		require.NotNil(t, pm)
@@ -391,7 +391,7 @@ func TestProxmoxRetryBackoff(t *testing.T) {
 
 func TestGatherStatsProxmoxConfigured(t *testing.T) {
 	t.Setenv("PROXMOX_TOKEN", "")
-	t.Setenv("BESZEL_AGENT_PROXMOX_TOKEN", "")
+	t.Setenv("SAFA_AGENT_PROXMOX_TOKEN", "")
 	agent := createTestAgent(t)
 	info := agent.gatherStats(common.DataRequestOptions{CacheTimeMs: 1000}).Info
 	assert.False(t, info.ProxmoxConfigured)

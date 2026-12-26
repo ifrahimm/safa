@@ -31,7 +31,7 @@ import {
 } from "./install-dropdowns"
 import { $router, basePath, Link, navigate } from "./router"
 import { DropdownMenu, DropdownMenuTrigger } from "./ui/dropdown-menu"
-import { AppleIcon, DockerIcon, FreeBsdIcon, TuxIcon, WindowsIcon } from "./ui/icons"
+import { DockerIcon, FreeBsdIcon, TuxIcon, WindowsIcon } from "./ui/icons"
 import { InputCopy } from "./ui/input-copy"
 import { TagInput } from "./tags/tag-input"
 
@@ -274,12 +274,6 @@ export const SystemDialog = ({ setOpen, system }: { setOpen: (open: boolean) => 
 									}
 									dropdownItems={[
 										{
-											text: t({ message: "Homebrew command", context: "Button to copy install command" }),
-											onClick: async () =>
-												copyLinuxCommand(isUnixSocket ? hostValue : port.current?.value, publicKey, token, true),
-											icons: [AppleIcon, TuxIcon],
-										},
-										{
 											text: t({ message: "Windows command", context: "Button to copy install command" }),
 											onClick: async () =>
 												copyWindowsCommand(isUnixSocket ? hostValue : port.current?.value, publicKey, token),
@@ -293,7 +287,7 @@ export const SystemDialog = ({ setOpen, system }: { setOpen: (open: boolean) => 
 										},
 										{
 											text: t`Manual setup instructions`,
-											url: "https://beszel.dev/guide/agent-installation#binary",
+											url: "https://github.com/ifrahimm/safa",
 											icons: [ExternalLinkIcon],
 										},
 									]}

@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update:
     name: Propose chart update
-    if: ${{ github.repository_owner == 'henrygd' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease }}
+    if: ${{ github.repository_owner == 'ifrahimm' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     env:
       BRANCH: automation/update-helm-app-version
@@ -40,7 +40,7 @@ jobs:
           fi
 
           changed=false
-          for chart in supplemental/helm/beszel-agent supplemental/helm/beszel-hub; do
+          for chart in supplemental/helm/safa-agent supplemental/helm/safa-hub; do
             current_app_version=$(awk -F '"' '/^appVersion:/ { print $2 }' "$chart/Chart.yaml")
             if [[ "$current_app_version" == "$version" ]]; then
               echo "$chart already uses appVersion $version"
@@ -79,15 +79,15 @@ jobs:
         run: |
           version="${RELEASE_TAG#v}"
           title="chore(helm): update app version to ${version}"
-          body="Updates the Helm charts for [Beszel ${version}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}) and bumps their chart patch versions. Merging this pull request publishes the updated charts to GHCR."
+          body="Updates the Helm charts for [Safa ${version}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}) and bumps their chart patch versions. Merging this pull request publishes the updated charts to GHCR."
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add supplemental/helm/beszel-agent/Chart.yaml \
-            supplemental/helm/beszel-agent/README.md \
-            supplemental/helm/beszel-hub/Chart.yaml \
-            supplemental/helm/beszel-hub/README.md
+          git add supplemental/helm/safa-agent/Chart.yaml \
+            supplemental/helm/safa-agent/README.md \
+            supplemental/helm/safa-hub/Chart.yaml \
+            supplemental/helm/safa-hub/README.md
           git commit -m "$title"
 
           git fetch origin "$BRANCH" || true

@@ -1,5 +1,5 @@
-Template: beszel-agent/key
+Template: safa-agent/key
 Type: string
-Description: SSH public key provided by beszel hub:
+Description: SSH public key provided by safa hub:
  If you leave this blank, you will need to configure it in 
- /etc/beszel-agent.conf before starting Beszel.
+ /etc/safa-agent.conf before starting Safa.

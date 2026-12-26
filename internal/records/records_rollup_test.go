@@ -10,9 +10,9 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
-	"github.com/henrygd/beszel/internal/entities/system"
-	"github.com/henrygd/beszel/internal/records"
-	"github.com/henrygd/beszel/internal/tests"
+	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/records"
+	"github.com/ifrahimm/safa/internal/tests"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -93,7 +93,7 @@ func TestLongerRecordsPreventDuplicates(t *testing.T) {
 
 // TestLongerRecordsExcludePreviousInterval verifies that a shorter record saved
 // just after the cutoff still belongs to the previous interval and must not be
-// averaged into the rollup. See https://github.com/henrygd/beszel/issues/2805.
+// averaged into the rollup. See https://github.com/ifrahimm/safa/issues/2805.
 func TestLongerRecordsExcludePreviousInterval(t *testing.T) {
 	for _, collection := range []string{"system_stats", "container_stats", "pve_stats"} {
 		for _, tier := range []struct {

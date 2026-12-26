@@ -2,7 +2,7 @@
 
 package agent
 
-import "github.com/henrygd/beszel/internal/entities/smart"
+import "github.com/ifrahimm/safa/internal/entities/smart"
 
 func scanMdraidDevices() []string {
 	return nil

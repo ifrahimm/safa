@@ -1,6 +1,6 @@
 //go:build windows
 
-//go:generate dotnet build -c Release lhm/beszel_lhm.csproj
+//go:generate dotnet build -c Release lhm/safa_lhm.csproj
 
 package agent
 
@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/henrygd/beszel"
+	"github.com/ifrahimm/safa"
 	"github.com/shirou/gopsutil/v4/sensors"
 )
 
@@ -47,8 +47,8 @@ type lhmProcess struct {
 var lhmFs embed.FS
 
 var (
-	beszelLhm     *lhmProcess
-	beszelLhmOnce sync.Once
+	safaLhm     *lhmProcess
+	safaLhmOnce sync.Once
 	useLHM        = os.Getenv("LHM") == "true"
 )
 
@@ -95,7 +95,7 @@ func parseLHMFan(name, value string) (string, uint16, bool) {
 const lhmDirPrefix = "lhm-"
 
 // helperExts are the file types extracted from the embedded LHM directory. Old
-// releases extracted these straight into the beszel temp directory.
+// releases extracted these straight into the safa temp directory.
 var helperExts = map[string]struct{}{
 	".exe": {}, ".dll": {}, ".config": {}, ".pdb": {}, ".xml": {}, ".sys": {},
 }
@@ -125,9 +125,9 @@ func removeOutdatedLHM(baseDir, keep string) {
 
 // newlhmProcess copies the embedded LHM executable to a temporary directory and starts it.
 func newlhmProcess() (*lhmProcess, error) {
-	baseDir := filepath.Join(os.TempDir(), "beszel")
-	destDir := filepath.Join(baseDir, lhmDirPrefix+beszel.Version)
-	execPath := filepath.Join(destDir, "beszel_lhm.exe")
+	baseDir := filepath.Join(os.TempDir(), "safa")
+	destDir := filepath.Join(baseDir, lhmDirPrefix+safa.Version)
+	execPath := filepath.Join(destDir, "safa_lhm.exe")
 
 	if err := os.MkdirAll(destDir, 0755); err != nil {
 		return nil, fmt.Errorf("failed to create temp directory: %w", err)
@@ -320,19 +320,19 @@ func getWindowsSensorTemps(ctx context.Context) (temps []sensors.TemperatureStat
 	}
 
 	// Initialize process once
-	beszelLhmOnce.Do(func() {
-		beszelLhm, err = newlhmProcess()
+	safaLhmOnce.Do(func() {
+		safaLhm, err = newlhmProcess()
 	})
 
 	if err != nil {
 		return temps, fmt.Errorf("failed to initialize lhm: %w", err)
 	}
 
-	if beszelLhm == nil {
+	if safaLhm == nil {
 		return temps, fmt.Errorf("lhm not available")
 	}
 
-	return beszelLhm.getTemps(ctx)
+	return safaLhm.getTemps(ctx)
 }
 
 // cleanup terminates the process and closes resources

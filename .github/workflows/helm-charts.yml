@@ -15,7 +15,7 @@ permissions:
   packages: write
 
 env:
-  OCI_REGISTRY: ghcr.io/henrygd/beszel-charts
+  OCI_REGISTRY: ghcr.io/ifrahimm/safa-charts
 
 jobs:
   changes:
@@ -37,7 +37,7 @@ jobs:
         run: |
           charts=()
 
-          for name in beszel-agent beszel-hub; do
+          for name in safa-agent safa-hub; do
             path="supplemental/helm/$name"
             if ! git diff --quiet "$BASE_SHA" "$GITHUB_SHA" -- "$path"; then
               charts+=("$name|$path")
