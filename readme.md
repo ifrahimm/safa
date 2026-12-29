@@ -1,4 +1,8 @@
-# Safa
+<p align="center">
+	<img src="internal/site/public/static/icon.svg" width="88" height="88" alt="Safa Pulse logo" />
+</p>
+
+<h1 align="center">Safa</h1>
 
 Safa is a lightweight, self-hosted server monitoring dashboard with a live infrastructure map and a built-in architecture diagram editor.
 
@@ -27,16 +31,6 @@ Build static binaries for containers:
 CGO_ENABLED=0 make build-hub
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-w -s" -o build/safa-agent-static ./internal/cmd/agent
 ```
-
-## Deployment
-
-Deployment files live in `deploy/`:
-
-- `deploy/safa/Dockerfile.hub` and `deploy/safa/Dockerfile.agent`
-- `deploy/gojo/compose.yml`
-- `deploy/sukuna/compose.yml`
-
-Operational notes, upstream sync guidance, and local deployment details are in [FORK_NOTES.md](FORK_NOTES.md).
 
 ## Attribution and License
 

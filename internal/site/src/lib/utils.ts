@@ -105,19 +105,17 @@ export const updateFavicon = (() => {
 		prevAlertCount = alertCount
 		const svg = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7c8cff"/>
-      <stop offset="100%" stop-color="#3ecf9a"/>
-    </linearGradient>
-  </defs>
   <rect width="64" height="64" rx="14" fill="#111318"/>
-  <text x="32" y="45" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="url(#gradient)">S</text>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#2e3035"/>
+  <g transform="translate(32 32) scale(1.08) translate(-31.5 -32)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 14H25a9 9 0 0 0 0 18h4l5-8 5 16 5-8h-3a9 9 0 0 1 0 18H13" stroke="#f5f5f5" stroke-width="4.5"/>
+    <path d="M25 32h4l5-8 5 16 5-8h-3" stroke="#3ecf9a" stroke-width="4.5"/>
+  </g>
   ${
 		alertCount > 0 &&
 		`
-		<circle cx="49" cy="51" r="15" fill="#f00"/>
-  <text x="49" y="57" font-size="20" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">${alertCount}</text>
+		<circle cx="48" cy="49" r="14" fill="#f5f5f5" stroke="#111318" stroke-width="2"/>
+  <text x="48" y="55" font-size="19" text-anchor="middle" fill="#111318" font-family="Arial" font-weight="bold">${alertCount}</text>
 	`
 	}
 </svg>
