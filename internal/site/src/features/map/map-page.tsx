@@ -1,6 +1,5 @@
 import { useStore } from "@nanostores/react"
 import { getPagePath } from "@nanostores/router"
-import { ReactFlowProvider } from "@xyflow/react"
 import { LoaderCircleIcon, MonitorPlayIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { $router, navigate } from "@/components/router"
@@ -12,19 +11,10 @@ import { KioskShell, clearKioskSearch, isKioskSearch } from "@/features/canvas/k
 import { useLiveData } from "@/features/live/use-live-data"
 import { $systemsLoaded } from "@/lib/stores"
 import { cn } from "@/lib/utils"
-import { MapCanvas } from "./map-canvas"
+import { MapBoard } from "./map-board"
 import { ContainerDrawer, MonitorDrawer, ServiceDetailDrawer, ServicesDrawer } from "./map-drawer"
-import { buildMapLayout } from "./map-layout"
 import { type MapTotals, buildMapModel } from "./map-model"
-
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-	const [debounced, setDebounced] = useState(value)
-	useEffect(() => {
-		const timeout = setTimeout(() => setDebounced(value), delayMs)
-		return () => clearTimeout(timeout)
-	}, [value, delayMs])
-	return debounced
-}
+import { buildMapView } from "./map-view"
 
 function SummaryItem({ label, value, tone }: { label: string; value: string; tone?: "bad" | "warn" }) {
 	return (
@@ -149,20 +139,16 @@ export default function MapPage() {
 		[live.systems, live.containers, live.services, live.monitors, query, systemId, problemsOnly]
 	)
 
-	const layout = useMemo(
-		() =>
-			buildMapLayout(model, {
-				systems: live.systems,
-				containers: live.containers,
-				services: live.services,
-				monitors: live.monitors,
-			}),
-		[model, live.systems, live.containers, live.services, live.monitors]
+	const snapshot = useMemo(
+		() => ({
+			systems: live.systems,
+			containers: live.containers,
+			services: live.services,
+			monitors: live.monitors,
+		}),
+		[live.systems, live.containers, live.services, live.monitors]
 	)
-
-	const debouncedQuery = useDebouncedValue(query.trim().toLowerCase(), 250)
-	const fitSignature = `${systemId}|${problemsOnly ? "problems" : "all"}|${debouncedQuery}|${kiosk ? "kiosk" : "normal"}`
-
+	const hosts = useMemo(() => buildMapView(model, snapshot), [model, snapshot])
 	const activeContainer = useMemo(
 		() =>
 			activeContainerId ? (live.containers.find((container) => container.id === activeContainerId) ?? null) : null,
@@ -196,37 +182,24 @@ export default function MapPage() {
 		</div>
 	)
 
-	const canvasElement = (
-		<ReactFlowProvider key={fitSignature}>
-			<MapCanvas
-				nodes={layout.nodes}
-				edges={layout.edges}
-				onHostClick={(host) => navigate(getPagePath($router, "system", { id: host.system.id }))}
-				onContainerClick={(container) => setActiveContainerId(container.id)}
-				onServicesClick={(host) => setServicesSystemId(host.system.id)}
-				onMonitorClick={(monitor) => setActiveMonitorId(monitor.id)}
-			/>
-		</ReactFlowProvider>
-	)
-
-	const canvasContent = showCanvas ? (
-		kiosk ? (
-			<div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-lg border bg-card">
-				<div className="absolute inset-0">{canvasElement}</div>
-			</div>
-		) : (
-			<div className="h-[70dvh] min-h-[420px] w-full overflow-hidden rounded-lg border bg-card">{canvasElement}</div>
-		)
+	const mapContent = showCanvas ? (
+		<MapBoard
+			hosts={hosts}
+			onHostClick={(host) => navigate(getPagePath($router, "system", { id: host.system.id }))}
+			onContainerClick={(container) => setActiveContainerId(container.id)}
+			onServicesClick={(host) => setServicesSystemId(host.system.id)}
+			onMonitorClick={(monitor) => setActiveMonitorId(monitor.id)}
+		/>
 	) : loading ? (
-		<div className="flex flex-1 rounded-lg border bg-card">
+		<div className="flex min-h-[280px] rounded-lg border bg-card">
 			<MapState title="Loading map…" loading />
 		</div>
 	) : live.error && !hasSystems ? (
-		<div className="flex flex-1 rounded-lg border bg-card">
+		<div className="flex min-h-[280px] rounded-lg border bg-card">
 			<MapState title="Unable to load live data" description={live.error} error />
 		</div>
 	) : (
-		<div className="flex flex-1 rounded-lg border bg-card">
+		<div className="flex min-h-[280px] rounded-lg border bg-card">
 			<MapState
 				title={hasSystems && hasActiveFilters ? "No hosts match the current filters." : "No systems yet."}
 				description={
@@ -247,7 +220,7 @@ export default function MapPage() {
 							<SummaryStrip totals={model.totals} pausedSystems={pausedSystems} />
 						</div>
 						{errorBanner}
-						<div className="flex min-h-0 flex-1 flex-col overflow-hidden">{canvasContent}</div>
+						<div className="min-h-0 flex-1 overflow-y-auto pe-1">{mapContent}</div>
 					</div>
 				</KioskShell>
 			) : (
@@ -308,7 +281,7 @@ export default function MapPage() {
 					</header>
 
 					{errorBanner}
-					{canvasContent}
+					{showCanvas ? <div className="min-w-0">{mapContent}</div> : mapContent}
 				</>
 			)}
 

@@ -8,10 +8,20 @@ Safa is a lightweight, self-hosted server monitoring dashboard with a live infra
 
 Safa is a renamed fork of [Beszel](https://github.com/henrygd/beszel) by henrygd, licensed under the MIT License. It keeps Beszel's lightweight hub-and-agent monitoring core and adds:
 
-- **Live Map**: hosts, Compose stacks, containers, systemd services, and network monitors on one interactive canvas.
+- **Live Map**: hosts, Compose stacks, containers, systemd services, and network monitors organized into readable host boards with live status and detail drawers.
 - **Diagrams**: a React Flow editor for hand-authored architecture diagrams with live bindings to monitored systems, containers, services, and monitors.
 - **Presentation mode**: fullscreen read-only views for wallboards and dashboards.
 - **Fork features**: everything from upstream Beszel — host/GPU/container metrics, systemd services, S.M.A.R.T., ZFS, alerts, network monitors, OAuth/OIDC, and automatic backups.
+
+## Screenshots
+
+| All Systems | Live Map |
+| --- | --- |
+| ![All Systems dashboard](docs/screenshots/dashboard.png) | ![Live Map with host boards](docs/screenshots/map.png) |
+
+| System metrics | Diagram editor |
+| --- | --- |
+| ![System metrics dashboard](docs/screenshots/system.png) | ![Diagram editor](docs/screenshots/diagram-editor.png) |
 
 ## Architecture
 

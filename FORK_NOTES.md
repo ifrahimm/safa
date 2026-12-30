@@ -30,8 +30,8 @@ No agent protocol/data-field changes beyond the rename, no edits to existing mig
 ## New Directories and Files
 
 - `internal/site/src/features/live/` — live status and binding resolution
-- `internal/site/src/features/canvas/` — shared React Flow canvas helpers (status dot, kiosk, viewport)
-- `internal/site/src/features/map/` — Map model, layout, page, and components
+- `internal/site/src/features/canvas/` — shared UI helpers (status dot, kiosk shell, narrow viewport hook)
+- `internal/site/src/features/map/` — Map model, live view model, responsive host-board page, and detail drawers (no React Flow dependency)
 - `internal/site/src/features/diagrams/` — Diagrams document, history, layout, repository, and editor/library UI
 - `internal/site/tests/` — Bun tests for live status/bindings, Map, Diagrams, kiosk, and starter documents (`starter-diagrams.test.ts`)
 - `internal/migrations/1798210000_diagrams.go` — additive migration for the `diagrams` collection (new file; never edit an existing migration)
