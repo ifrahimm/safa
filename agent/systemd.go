@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coreos/go-systemd/v22/dbus"
@@ -69,14 +70,22 @@ func (b *limitedBuffer) String() string {
 	return b.buffer.String()
 }
 
+type systemdSnapshot struct {
+	services  []*systemd.Service
+	updatedAt int64
+}
+
 // systemdManager manages the collection of systemd service statistics.
 type systemdManager struct {
 	sync.Mutex
 	serviceStatsMap map[string]*systemd.Service
-	isRunning       bool
-	hasFreshStats   bool
-	logsEnabled     bool // journal logs can be read and are not disabled via SKIP_SYSTEMD_LOGS
-	patterns        []string
+	// serviceStatsSnapshot pairs immutable copied services with the refresh
+	// timestamp as one atomic value so realtime polls never see mismatched pairs.
+	serviceStatsSnapshot atomic.Pointer[systemdSnapshot]
+	isRunning            bool
+	hasFreshStats        bool
+	logsEnabled          bool // journal logs can be read and are not disabled via SKIP_SYSTEMD_LOGS
+	patterns             []string
 }
 
 // isSystemdAvailable checks if systemd is used on the system to avoid unnecessary connection attempts (#1548)
@@ -149,8 +158,79 @@ func (sm *systemdManager) startWorker(conn *dbus.Conn) {
 	}()
 }
 
+func copyServiceStats(services map[string]*systemd.Service) []*systemd.Service {
+	result := make([]*systemd.Service, 0, len(services))
+	for _, service := range services {
+		if service == nil {
+			continue
+		}
+		cloned := *service
+		result = append(result, &cloned)
+	}
+	return result
+}
+
+// publishServiceStatsLocked publishes an immutable snapshot; caller must hold sm.
+func (sm *systemdManager) publishServiceStatsLocked(updatedAt int64) {
+	if updatedAt <= 0 {
+		updatedAt = time.Now().UnixMilli()
+	}
+	snapshot := &systemdSnapshot{
+		services:  copyServiceStats(sm.serviceStatsMap),
+		updatedAt: updatedAt,
+	}
+	sm.serviceStatsSnapshot.Store(snapshot)
+}
+
+// snapshotServiceStatsWithTime returns a paired immutable cached snapshot and
+// refresh timestamp without acquiring the manager lock or consuming
+// hasFreshStats. Realtime requests use this so short-cache polls neither block
+// on D-Bus refreshes nor prevent the regular 60s update from persisting changes.
+func (sm *systemdManager) snapshotServiceStatsWithTime() ([]*systemd.Service, int64) {
+	if snapshot := sm.serviceStatsSnapshot.Load(); snapshot != nil {
+		return snapshot.services, snapshot.updatedAt
+	}
+	sm.Lock()
+	defer sm.Unlock()
+	if len(sm.serviceStatsMap) == 0 {
+		return nil, 0
+	}
+	return copyServiceStats(sm.serviceStatsMap), 0
+}
+
+func (sm *systemdManager) snapshotServiceStats() []*systemd.Service {
+	services, _ := sm.snapshotServiceStatsWithTime()
+	return services
+}
+
+// getServiceStatsUpdatedAt returns the unix-milli timestamp of the last
+// successful systemd snapshot refresh.
+func (sm *systemdManager) getServiceStatsUpdatedAt() int64 {
+	if snapshot := sm.serviceStatsSnapshot.Load(); snapshot != nil {
+		return snapshot.updatedAt
+	}
+	return 0
+}
+
+// getFreshServiceStats returns the service list once per fresh refresh and
+// clears the freshness marker. It is used by the regular persistence poll.
+func (sm *systemdManager) getFreshServiceStats() ([]*systemd.Service, bool) {
+	sm.Lock()
+	defer sm.Unlock()
+	if !sm.hasFreshStats {
+		return nil, false
+	}
+	// Return detached copies so a concurrent refresh cannot rewrite the snapshot
+	// while the hub is serializing it.
+	services := copyServiceStats(sm.serviceStatsMap)
+	sm.hasFreshStats = false
+	return services, true
+}
+
 // getServiceStatsCount returns the number of systemd services.
 func (sm *systemdManager) getServiceStatsCount() int {
+	sm.Lock()
+	defer sm.Unlock()
 	return len(sm.serviceStatsMap)
 }
 
@@ -214,16 +294,17 @@ func (sm *systemdManager) getServiceStats(conn *dbus.Conn, refresh bool) []*syst
 		services = append(services, service)
 	}
 
-	// Remove services that no longer exist in systemd
+	// Remove services that no longer exist in systemd and publish the snapshot
+	// atomically so realtime readers never observe a partially updated map.
 	sm.Lock()
 	for unitName := range sm.serviceStatsMap {
 		if _, exists := currentUnits[unitName]; !exists {
 			delete(sm.serviceStatsMap, unitName)
 		}
 	}
-	sm.Unlock()
-
+	sm.publishServiceStatsLocked(time.Now().UnixMilli())
 	sm.hasFreshStats = true
+	sm.Unlock()
 	return services
 }
 

@@ -19,6 +19,7 @@ import (
 	"github.com/ifrahimm/safa/agent/utils"
 	"github.com/ifrahimm/safa/internal/common"
 	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
 	gossh "golang.org/x/crypto/ssh"
 )
 
@@ -253,21 +254,35 @@ func (a *Agent) gatherStats(options common.DataRequestOptions) *system.CombinedD
 		slog.Debug("Monitors", "data", data.Monitors)
 	}
 
-	// skip updating systemd services if cache time is not the default 60sec interval
-	if a.systemdManager != nil && cacheTimeMs == defaultDataCacheTimeMs {
-		totalCount := uint16(a.systemdManager.getServiceStatsCount())
-		if totalCount > 0 {
-			numFailed := a.systemdManager.getFailedServiceCount()
-			data.Info.Services = []uint16{totalCount, numFailed}
-		}
-		if a.systemdManager.hasFreshStats {
-			data.SystemdServices = a.systemdManager.getServiceStats(nil, false)
-			data.SystemdServicesUpdated = true
-			// Preserve an explicit zero count so the hub can distinguish a fresh
-			// empty snapshot from a response that omitted systemd data.
-			if totalCount == 0 {
-				data.Info.Services = []uint16{0, 0}
+	if a.systemdManager != nil {
+		if cacheTimeMs == defaultDataCacheTimeMs {
+			totalCount := uint16(a.systemdManager.getServiceStatsCount())
+			if totalCount > 0 {
+				numFailed := a.systemdManager.getFailedServiceCount()
+				data.Info.Services = []uint16{totalCount, numFailed}
 			}
+			if services, fresh := a.systemdManager.getFreshServiceStats(); fresh {
+				data.SystemdServices = services
+				data.SystemdServicesUpdated = true
+				data.SystemdServicesUpdatedAt = a.systemdManager.getServiceStatsUpdatedAt()
+				// Preserve an explicit zero count so the hub can distinguish a fresh
+				// empty snapshot from a response that omitted systemd data.
+				if totalCount == 0 {
+					data.Info.Services = []uint16{0, 0}
+				}
+			}
+		} else if services, updatedAt := a.systemdManager.snapshotServiceStatsWithTime(); services != nil {
+			// Short-cache realtime polls stream the cached service snapshot without
+			// consuming hasFreshStats or blocking on a systemd refresh.
+			var failed uint16
+			for _, service := range services {
+				if service != nil && service.State == systemd.StatusFailed {
+					failed++
+				}
+			}
+			data.SystemdServices = services
+			data.SystemdServicesUpdatedAt = updatedAt
+			data.Info.Services = []uint16{uint16(len(services)), failed}
 		}
 	}
 

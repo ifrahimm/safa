@@ -10,11 +10,60 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/subscriptions"
 	"github.com/ifrahimm/safa/internal/common"
+	"github.com/ifrahimm/safa/internal/entities/container"
 	"github.com/ifrahimm/safa/internal/entities/monitor"
 	"github.com/ifrahimm/safa/internal/entities/proxmox"
 	"github.com/ifrahimm/safa/internal/entities/system"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
 	"github.com/ifrahimm/safa/internal/hub/utils"
 )
+
+type realtimeContainer struct {
+	ID        string                 `json:"id"`
+	System    string                 `json:"system"`
+	Name      string                 `json:"name"`
+	Image     string                 `json:"image"`
+	Ports     string                 `json:"ports"`
+	Stack     string                 `json:"stack,omitempty"`
+	Status    string                 `json:"status"`
+	Health    container.DockerHealth `json:"health"`
+	CPU       float64                `json:"cpu"`
+	Memory    float64                `json:"memory"`
+	Net       uint64                 `json:"net"`
+	DiskIO    bool                   `json:"diskIo"`
+	DiskRead  uint64                 `json:"diskRead"`
+	DiskWrite uint64                 `json:"diskWrite"`
+	Updatable bool                   `json:"updatable,omitempty"`
+	Updated   int64                  `json:"updated"`
+}
+
+type realtimeService struct {
+	ID      string                  `json:"id"`
+	System  string                  `json:"system"`
+	Name    string                  `json:"name"`
+	State   systemd.ServiceState    `json:"state"`
+	Sub     systemd.ServiceSubState `json:"sub"`
+	CPU     float64                 `json:"cpu"`
+	CPUP    float64                 `json:"cpuPeak"`
+	Memory  uint64                  `json:"memory"`
+	MemPeak uint64                  `json:"memPeak"`
+	Updated int64                   `json:"updated"`
+}
+
+type realtimeInfo struct {
+	system.Info
+	GpuPct *float64 `json:"g,omitempty"`
+}
+
+type realtimePayload struct {
+	Stats      system.Stats             `json:"stats"`
+	Info       realtimeInfo             `json:"info"`
+	Container  []*container.Stats       `json:"container"`
+	Monitors   map[string]monitor.Stats `json:"Monitors"`
+	Pve        []proxmox.GuestStats     `json:"pve,omitempty"`
+	Containers *[]realtimeContainer     `json:"containers,omitempty"`
+	Services   *[]realtimeService       `json:"services,omitempty"`
+}
 
 type subscriptionInfo struct {
 	subscription     string
@@ -57,8 +106,21 @@ func (sm *SystemManager) onRealtimeSubscribeRequest(e *core.RealtimeSubscribeReq
 		if !strings.HasPrefix(topic, "rt_metrics") {
 			continue
 		}
-		system, err := sm.GetSystem(options.Query["system"])
-		if err != nil || !system.HasUser(e.App, e.Auth) {
+		systemID := options.Query["system"]
+		system, err := sm.GetSystem(systemID)
+		if err != nil {
+			// The manager populates asynchronously at startup and skips paused
+			// systems. Fall back to an existing stored record so stream
+			// subscriptions aren't rejected before the worker can fetch data.
+			if systemID == "" {
+				return e.NotFoundError("", nil)
+			}
+			if _, recordErr := e.App.FindRecordById("systems", systemID); recordErr != nil {
+				return e.NotFoundError("", nil)
+			}
+			system = &System{Id: systemID}
+		}
+		if !system.HasUser(e.App, e.Auth) {
 			return e.NotFoundError("", nil)
 		}
 	}
@@ -164,7 +226,8 @@ func (sm *SystemManager) startRealtimeWorker(stop <-chan struct{}) {
 func (sm *SystemManager) fetchRealtimeDataAndNotify() {
 	for _, fetch := range sm.claimRealtimeFetches() {
 		system, err := sm.GetSystem(fetch.systemID)
-		if err != nil {
+		if err != nil || system.GetStatus() != up {
+			// Do not hammer offline hosts over SSH on every realtime tick.
 			sm.finishRealtimeFetch(fetch)
 			continue
 		}
@@ -174,7 +237,7 @@ func (sm *SystemManager) fetchRealtimeDataAndNotify() {
 			if err != nil {
 				return
 			}
-			bytes, err := marshalRealtimeData(data)
+			bytes, err := marshalRealtimeData(fetch.systemID, data)
 			if err == nil {
 				sm.notify(sm.hub, system, fetch.subscription, bytes)
 			}
@@ -214,8 +277,14 @@ func (sm *SystemManager) finishRealtimeFetch(fetch realtimeFetch) {
 }
 
 // marshalRealtimeData marshals combined agent data for a realtime broadcast, converting
-// per-monitor results and Proxmox guests into the metric shapes the frontend charts expect.
-func marshalRealtimeData(data *system.CombinedData) ([]byte, error) {
+// per-monitor results and Proxmox guests into the metric shapes the frontend charts expect
+// and exposing full live container/service records for streamed UI state.
+func marshalRealtimeData(systemID string, data *system.CombinedData) ([]byte, error) {
+	sanitizeNilEntries(data)
+	migrateDeprecatedFields(data, false)
+	now := time.Now().UTC()
+	nowMilli := now.UnixMilli()
+
 	var monitorStats map[string]monitor.Stats
 	if len(data.Monitors) > 0 {
 		monitorStats = make(map[string]monitor.Stats, len(data.Monitors))
@@ -227,11 +296,98 @@ func marshalRealtimeData(data *system.CombinedData) ([]byte, error) {
 	if len(data.Proxmox) > 0 {
 		pveStats = proxmox.RunningStats(data.Proxmox)
 	}
-	return json.Marshal(struct {
-		*system.CombinedData
-		Monitors map[string]monitor.Stats `json:"Monitors"`
-		Proxmox  []proxmox.GuestStats     `json:"pve,omitempty"`
-	}{data, monitorStats, pveStats})
+
+	data.Info.Containers = getContainerCounts(data.Containers)
+	data.Info.LastSeen = now.Unix()
+	data.Info.SwapPct = data.Stats.SwapUsedPct()
+	data.Info.BandwidthBytesSent, data.Info.BandwidthBytesRecv = data.Stats.Bandwidth[0], data.Stats.Bandwidth[1]
+	info := realtimeInfo{Info: data.Info}
+	if len(data.Stats.GPUData) > 0 {
+		gpu := data.Info.GpuPct
+		info.GpuPct = &gpu
+	}
+
+	var liveContainers *[]realtimeContainer
+	if data.Containers != nil {
+		containers := buildRealtimeContainers(systemID, data.Containers, nowMilli)
+		liveContainers = &containers
+	}
+	payload := realtimePayload{
+		Stats:      data.Stats,
+		Info:       info,
+		Container:  data.Containers,
+		Monitors:   monitorStats,
+		Pve:        pveStats,
+		Containers: liveContainers,
+	}
+	if data.SystemdServices != nil {
+		servicesUpdated := data.SystemdServicesUpdatedAt
+		if servicesUpdated <= 0 {
+			servicesUpdated = nowMilli
+		}
+		services := buildRealtimeServices(systemID, data.SystemdServices, servicesUpdated)
+		payload.Services = &services
+	}
+	return json.Marshal(payload)
+}
+
+func buildRealtimeContainers(systemID string, stats []*container.Stats, now int64) []realtimeContainer {
+	containers := make([]realtimeContainer, 0, len(stats))
+	for _, c := range stats {
+		if c == nil {
+			continue
+		}
+		netBytes := c.Bandwidth[0] + c.Bandwidth[1]
+		if netBytes == 0 {
+			netBytes = uint64((c.NetworkSent + c.NetworkRecv) * 1024 * 1024)
+		}
+		diskIO := c.DiskIO != nil
+		var diskRead, diskWrite uint64
+		if diskIO {
+			diskRead, diskWrite = c.DiskIO[0], c.DiskIO[1]
+		}
+		containers = append(containers, realtimeContainer{
+			ID:        c.Id,
+			System:    systemID,
+			Name:      c.Name,
+			Image:     c.Image,
+			Ports:     c.Ports,
+			Stack:     c.Stack,
+			Status:    c.Status,
+			Health:    c.Health,
+			CPU:       c.Cpu,
+			Memory:    c.Mem,
+			Net:       netBytes,
+			DiskIO:    diskIO,
+			DiskRead:  diskRead,
+			DiskWrite: diskWrite,
+			Updatable: c.UpdateAvailable,
+			Updated:   now,
+		})
+	}
+	return containers
+}
+
+func buildRealtimeServices(systemID string, services []*systemd.Service, updated int64) []realtimeService {
+	result := make([]realtimeService, 0, len(services))
+	for _, service := range services {
+		if service == nil {
+			continue
+		}
+		result = append(result, realtimeService{
+			ID:      MakeStableHashId(systemID, service.Name),
+			System:  systemID,
+			Name:    service.Name,
+			State:   service.State,
+			Sub:     service.Sub,
+			CPU:     service.Cpu,
+			CPUP:    service.CpuPeak,
+			Memory:  service.Mem,
+			MemPeak: service.MemPeak,
+			Updated: updated,
+		})
+	}
+	return result
 }
 
 // notify broadcasts realtime data to all clients subscribed to a specific subscription.

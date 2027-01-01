@@ -220,7 +220,7 @@ export const $activeAlerts = computed($alerts, (alerts) => {
 /** Helper to manage user alerts */
 export const alertManager = (() => {
   const collection = pb.collection<AlertRecord>("alerts")
-  let unsub: () => void
+  let unsub: (() => void) | undefined
 
   /** Fields to fetch from alerts collection */
   const fields = "id,name,system,value,min,triggered"
@@ -284,8 +284,13 @@ export const alertManager = (() => {
     }
   })()
 
-  async function subscribe() {
-    unsub = await collection.subscribe("*", batchUpdate, { fields })
+  async function subscribe(): Promise<() => void> {
+    const currentUnsub = await collection.subscribe("*", batchUpdate, { fields })
+    unsub = currentUnsub
+    return () => {
+      if (unsub === currentUnsub) unsub = undefined
+      currentUnsub()
+    }
   }
 
   function unsubscribe() {

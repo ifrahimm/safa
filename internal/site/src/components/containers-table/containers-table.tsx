@@ -35,6 +35,7 @@ import { Sheet, SheetTitle, SheetHeader, SheetContent, SheetDescription } from "
 import { FullscreenContentDialog } from "@/components/ui/fullscreen-content-dialog"
 import { HighlightedHtml } from "@/components/ui/highlighted-html"
 import { $allSystemsById, $userSettings } from "@/lib/stores"
+import { $liveSystemData, mergeLiveContainers } from "@/features/live/live-stream"
 import { GroupIcon, LoaderCircleIcon, MaximizeIcon, RefreshCwIcon } from "lucide-react"
 import { Separator } from "../ui/separator"
 import { isInGroup, mapGroupedRows } from "@/components/ui/table-grouping"
@@ -50,6 +51,11 @@ const syntaxTheme = "github-dark-dimmed"
 
 export default function ContainersTable({ systemId }: { systemId?: string }) {
 	const [data, setData] = useState<ContainerRecord[] | undefined>(undefined)
+	const liveSystemData = useStore($liveSystemData)
+	const displayData = useMemo(
+		() => (data === undefined ? undefined : mergeLiveContainers(data, liveSystemData, systemId)),
+		[data, liveSystemData, systemId]
+	)
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 	const [rowSelection, setRowSelection] = useState({})
 	const [globalFilter, setGlobalFilter] = useState("")
@@ -62,9 +68,9 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 	})
 
 	// Leave out the ports, stack and disk I/O columns if no container has them
-	const hasPorts = !!data?.some((container) => container.ports)
-	const hasStack = !!data?.some((container) => container.stack)
-	const hasDiskIo = !!data?.some((container) => container.diskIo)
+	const hasPorts = !!displayData?.some((container) => container.ports)
+	const hasStack = !!displayData?.some((container) => container.stack)
+	const hasDiskIo = !!displayData?.some((container) => container.diskIo)
 	const columns = useMemo(
 		() =>
 			containerChartCols.filter((col) => {
@@ -134,7 +140,7 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 	}, [])
 
 	const table = useReactTable({
-		data: data ?? [],
+		data: displayData ?? [],
 		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
@@ -230,7 +236,7 @@ export default function ContainersTable({ systemId }: { systemId?: string }) {
 					rows={rows}
 					colLength={visibleColumns.length}
 					visibleColumnsKey={visibleColumns.map((column) => column.id).join(",")}
-					data={data}
+					data={displayData}
 				/>
 			</div>
 			<DataTablePagination table={table} showSelected={false} />

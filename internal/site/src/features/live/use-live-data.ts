@@ -5,6 +5,7 @@ import { mergeContainerRecords } from "@/lib/containers"
 import { $allSystemsById, $systemsLoaded } from "@/lib/stores"
 import type { ContainerRecord, NetworkMonitorRecord, SystemdRecord } from "@/types"
 import type { LiveSnapshot } from "./bindings"
+import { $liveSystemData, $liveSystems, mergeLiveContainers, mergeLiveServices, mergeLiveSystem } from "./live-stream"
 import { filterFreshSystemdRecords, removeById, upsertById } from "./record-sync"
 
 const CONTAINER_FIELDS =
@@ -28,12 +29,21 @@ function errorMessage(error: unknown): string {
 }
 
 export function useLiveData(): LiveDataResult {
-	const systems = useStore($allSystemsById)
+	const baseSystems = useStore($allSystemsById)
+	const liveSystems = useStore($liveSystems)
+	const liveSystemData = useStore($liveSystemData)
 	const [containers, setContainers] = useState<ContainerRecord[]>([])
 	const [services, setServices] = useState<SystemdRecord[]>([])
 	const [monitors, setMonitors] = useState<NetworkMonitorRecord[]>([])
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
+	const systems = useMemo(() => {
+		const merged: Record<string, (typeof baseSystems)[string]> = {}
+		for (const [id, system] of Object.entries(baseSystems)) {
+			merged[id] = mergeLiveSystem(system, liveSystems[id])
+		}
+		return merged
+	}, [baseSystems, liveSystems])
 	const initialDone = useRef<Record<InitialSource, boolean>>({
 		containers: false,
 		services: false,
@@ -59,7 +69,8 @@ export function useLiveData(): LiveDataResult {
 		setError(messages.length ? messages[0] : null)
 	}, [])
 
-	// Containers and services: initial load plus refetch whenever a system updates.
+	// Containers and services: initial persisted load plus fallback refetch on
+	// system updates for older agents or systems without a live stream.
 	useEffect(() => {
 		let disposed = false
 		let requestId = 0
@@ -182,8 +193,11 @@ export function useLiveData(): LiveDataResult {
 		}
 	}, [markInitialDone, setSourceError])
 
+	const liveContainers = useMemo(() => mergeLiveContainers(containers, liveSystemData), [containers, liveSystemData])
+	const liveServices = useMemo(() => mergeLiveServices(services, liveSystemData), [services, liveSystemData])
+
 	return useMemo(
-		() => ({ systems, containers, services, monitors, loading, error }),
-		[systems, containers, services, monitors, loading, error]
+		() => ({ systems, containers: liveContainers, services: liveServices, monitors, loading, error }),
+		[systems, liveContainers, liveServices, monitors, loading, error]
 	)
 }

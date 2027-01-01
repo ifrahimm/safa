@@ -24,6 +24,26 @@ func (sm *systemdManager) getServiceStats(conn any, refresh bool) []*systemd.Ser
 	return nil
 }
 
+// snapshotServiceStats returns nil on non-linux systems.
+func (sm *systemdManager) snapshotServiceStats() []*systemd.Service {
+	return nil
+}
+
+// snapshotServiceStatsWithTime returns no services on non-linux systems.
+func (sm *systemdManager) snapshotServiceStatsWithTime() ([]*systemd.Service, int64) {
+	return nil, 0
+}
+
+// getServiceStatsUpdatedAt returns 0 on non-linux systems.
+func (sm *systemdManager) getServiceStatsUpdatedAt() int64 {
+	return 0
+}
+
+// getFreshServiceStats returns no services on non-linux systems.
+func (sm *systemdManager) getFreshServiceStats() ([]*systemd.Service, bool) {
+	return nil, false
+}
+
 // getServiceStatsCount returns 0 for non-linux systems.
 func (sm *systemdManager) getServiceStatsCount() int {
 	return 0

@@ -24,6 +24,9 @@ func TestRealtimeAuthorization(t *testing.T) {
 	require.NoError(t, err)
 	_, err = app.DB().NewQuery(`INSERT INTO systems (id, users) VALUES ('target', '["member"]')`).Execute()
 	require.NoError(t, err)
+	// Exists in the database but is not in the in-memory manager yet (startup race or paused).
+	_, err = app.DB().NewQuery(`INSERT INTO systems (id, users) VALUES ('queued', '["member"]')`).Execute()
+	require.NoError(t, err)
 	member := core.NewRecord(core.NewAuthCollection("users"))
 	member.Id = "member"
 	outsider := core.NewRecord(member.Collection())
@@ -49,6 +52,11 @@ func TestRealtimeAuthorization(t *testing.T) {
 		{"member", member, topic, false, true},
 		{"missing system", member, `rt_metrics`, false, false},
 		{"unknown system", member, `rt_metrics?options={"query":{"system":"missing"}}`, false, false},
+		{"empty system", member, `rt_metrics?options={"query":{"system":""}}`, false, false},
+		{"shared unknown system", outsider, `rt_metrics?options={"query":{"system":"missing"}}`, true, false},
+		{"existing record outside manager", member, `rt_metrics?options={"query":{"system":"queued"}}`, false, true},
+		{"outside manager outsider", outsider, `rt_metrics?options={"query":{"system":"queued"}}`, false, false},
+		{"outside manager guest", nil, `rt_metrics?options={"query":{"system":"queued"}}`, false, false},
 		{"malformed options", member, `rt_metrics?options=invalid`, false, false},
 		{"prefix variant", outsider, `rt_metrics_extra?options={"query":{"system":"target"}}`, false, false},
 		{"shared outsider", outsider, topic, true, true},

@@ -281,15 +281,20 @@ type Details struct {
 
 // Final data structure to return to the hub
 type CombinedData struct {
-	Stats           Stats              `json:"stats" cbor:"0,keyasint"`
-	Info            Info               `json:"info" cbor:"1,keyasint"`
-	Containers      []*container.Stats `json:"container" cbor:"2,keyasint"`
-	SystemdServices []*systemd.Service `json:"systemd,omitempty" cbor:"3,keyasint,omitempty"`
+	Stats      Stats              `json:"stats" cbor:"0,keyasint"`
+	Info       Info               `json:"info" cbor:"1,keyasint"`
+	Containers []*container.Stats `json:"container" cbor:"2,keyasint"`
+	// SystemdServices preserves the nil (not reported) vs empty slice (fresh zero
+	// services) distinction on the agent wire.
+	SystemdServices []*systemd.Service `json:"systemd" cbor:"3,keyasint"`
 	Details         *Details           `cbor:"4,keyasint,omitempty"`
 	// SystemdServicesUpdated distinguishes a fresh empty snapshot from a response
 	// that omitted systemd data (for example, a short-cache dashboard request).
-	SystemdServicesUpdated bool                      `json:"systemdUpdated,omitzero" cbor:"5,keyasint,omitempty"`
-	Monitors               map[string]monitor.Result `cbor:"6,keyasint"`
+	SystemdServicesUpdated bool `json:"systemdUpdated,omitzero" cbor:"5,keyasint,omitempty"`
+	// SystemdServicesUpdatedAt is the unix-milli timestamp of the agent's last
+	// successful systemd snapshot refresh (not the realtime send time).
+	SystemdServicesUpdatedAt int64                     `json:"systemdUpdatedAt,omitzero" cbor:"8,keyasint,omitempty"`
+	Monitors                 map[string]monitor.Result `cbor:"6,keyasint"`
 	// Proxmox holds Proxmox VE guests on the agent's node. Only meaningful when Info.Proxmox is set.
 	Proxmox []*proxmox.Guest `json:"-" cbor:"7,keyasint,omitempty"`
 }

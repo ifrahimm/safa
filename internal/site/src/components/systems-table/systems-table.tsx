@@ -39,7 +39,8 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { GroupRow, isInGroup } from "@/components/ui/table-grouping"
 import { SystemStatus } from "@/lib/enums"
 import { queueUserSettings } from "@/lib/api"
-import { $downSystems, $pausedSystems, $systems, $systemsLoaded, $upSystems, $userSettings } from "@/lib/stores"
+import { $systems, $systemsLoaded, $userSettings } from "@/lib/stores"
+import { $liveSystems, mergeLiveSystem } from "@/features/live/live-stream"
 import {
 	$collapsedTagGroups,
 	$tagFilter,
@@ -79,12 +80,17 @@ function compareTagGroups(a: Row<SystemRecord>, b: Row<SystemRecord>, columnId: 
 }
 
 export default function SystemsTable() {
-	const data = useStore($systems)
+	const rawData = useStore($systems)
+	const liveSystems = useStore($liveSystems)
+	const data = useMemo(
+		() => rawData.map((system) => mergeLiveSystem(system, liveSystems[system.id])),
+		[rawData, liveSystems]
+	)
 	const osDetails = useLoadOsDetails()
 	const systemsLoaded = useStore($systemsLoaded)
-	const downSystems = $downSystems.get()
-	const upSystems = $upSystems.get()
-	const pausedSystems = $pausedSystems.get()
+	const upSystems = useMemo(() => data.filter((system) => system.status === SystemStatus.Up), [data])
+	const downSystems = useMemo(() => data.filter((system) => system.status === SystemStatus.Down), [data])
+	const pausedSystems = useMemo(() => data.filter((system) => system.status === SystemStatus.Paused), [data])
 	const { i18n } = useLingui()
 	const [filter, setFilter] = useState<string>("")
 	const [statusFilter, setStatusFilter] = useState<StatusFilter>(
@@ -152,11 +158,11 @@ export default function SystemsTable() {
 	const filteredData = useMemo(() => {
 		let systems = data
 		if (statusFilter === SystemStatus.Up) {
-			systems = Object.values(upSystems)
+			systems = upSystems
 		} else if (statusFilter === SystemStatus.Down) {
-			systems = Object.values(downSystems)
+			systems = downSystems
 		} else if (statusFilter === SystemStatus.Paused) {
-			systems = Object.values(pausedSystems)
+			systems = pausedSystems
 		}
 		if (activeTags.length) {
 			systems = systems.filter((system) => activeTags.some((tag) => systemHasTag(system, tag)))
@@ -326,7 +332,7 @@ export default function SystemsTable() {
 	const visibleColumns = table.getVisibleLeafColumns()
 
 	const [upSystemsLength, downSystemsLength, pausedSystemsLength] = useMemo(() => {
-		return [Object.values(upSystems).length, Object.values(downSystems).length, Object.values(pausedSystems).length]
+		return [upSystems.length, downSystems.length, pausedSystems.length]
 	}, [upSystems, downSystems, pausedSystems])
 
 	const CardHead = useMemo(() => {

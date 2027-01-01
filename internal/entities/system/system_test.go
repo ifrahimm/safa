@@ -8,6 +8,7 @@ import (
 	"github.com/fxamacker/cbor/v2"
 	"github.com/ifrahimm/safa/internal/entities/container"
 	"github.com/ifrahimm/safa/internal/entities/smart"
+	"github.com/ifrahimm/safa/internal/entities/systemd"
 	"github.com/ifrahimm/safa/internal/entities/zfs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -195,6 +196,42 @@ func TestCombinedDataSystemdUpdateMarkerTransport(t *testing.T) {
 	var legacy CombinedData
 	require.NoError(t, json.Unmarshal([]byte(`{"stats":{},"info":{},"container":[]}`), &legacy))
 	assert.False(t, legacy.SystemdServicesUpdated)
+}
+
+func TestCombinedDataSystemdServicesTransport(t *testing.T) {
+	nonEmpty := CombinedData{
+		SystemdServices:          []*systemd.Service{},
+		SystemdServicesUpdated:   true,
+		SystemdServicesUpdatedAt: 123_456,
+	}
+
+	jsonData, err := json.Marshal(nonEmpty)
+	require.NoError(t, err)
+	var decodedJSON CombinedData
+	require.NoError(t, json.Unmarshal(jsonData, &decodedJSON))
+	assert.NotNil(t, decodedJSON.SystemdServices)
+	assert.Empty(t, decodedJSON.SystemdServices)
+	assert.Equal(t, int64(123_456), decodedJSON.SystemdServicesUpdatedAt)
+
+	cborData, err := cbor.Marshal(nonEmpty)
+	require.NoError(t, err)
+	var decodedCBOR CombinedData
+	require.NoError(t, cbor.Unmarshal(cborData, &decodedCBOR))
+	assert.NotNil(t, decodedCBOR.SystemdServices)
+	assert.Empty(t, decodedCBOR.SystemdServices)
+	assert.Equal(t, int64(123_456), decodedCBOR.SystemdServicesUpdatedAt)
+
+	nilJSON, err := json.Marshal(CombinedData{})
+	require.NoError(t, err)
+	var decodedNil CombinedData
+	require.NoError(t, json.Unmarshal(nilJSON, &decodedNil))
+	assert.Nil(t, decodedNil.SystemdServices)
+
+	nilCBOR, err := cbor.Marshal(CombinedData{})
+	require.NoError(t, err)
+	var decodedNilCBOR CombinedData
+	require.NoError(t, cbor.Unmarshal(nilCBOR, &decodedNilCBOR))
+	assert.Nil(t, decodedNilCBOR.SystemdServices)
 }
 
 func TestCombinedDataContainerValidityTransport(t *testing.T) {

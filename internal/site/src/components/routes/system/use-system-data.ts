@@ -3,6 +3,7 @@ import { getPagePath } from "@nanostores/router"
 import { subscribeKeys } from "nanostores"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useContainerChartConfigs } from "@/components/charts/hooks"
+import { $liveSystems, mergeLiveSystem } from "@/features/live/live-stream"
 import { pb, queueUserSettings } from "@/lib/api"
 import { SystemStatus } from "@/lib/enums"
 import {
@@ -109,6 +110,8 @@ export function useSystemData(id: string) {
 	const statsRequestId = useRef(0)
 	const [chartLoading, setChartLoading] = useState(true)
 	const [details, setDetails] = useState<SystemDetailsRecord>({} as SystemDetailsRecord)
+	const liveSystems = useStore($liveSystems)
+	const displaySystem = useMemo(() => mergeLiveSystem(system, liveSystems[system.id]), [system, liveSystems])
 
 	useEffect(() => {
 		return () => {
@@ -456,7 +459,7 @@ export function useSystemData(id: string) {
 	}
 
 	return {
-		system,
+		system: displaySystem,
 		systemStats,
 		containerData,
 		chartData,

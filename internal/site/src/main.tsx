@@ -12,6 +12,7 @@ import Settings from "@/components/routes/settings/layout.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { Toaster } from "@/components/ui/toaster.tsx"
 import { alertManager } from "@/lib/alerts"
+import { startLiveStream, stopLiveStream } from "@/features/live/live-stream"
 import { isAdmin, pb, updateUserSettings } from "@/lib/api.ts"
 import { dynamicActivate, getLocale } from "@/lib/i18n"
 import {
@@ -43,6 +44,7 @@ const App = memo(() => {
 	const page = useStore($router)
 
 	useEffect(() => {
+		let cancelled = false
 		// change auth store on auth change
 		const unsubscribeAuth = pb.authStore.onChange(() => {
 			$authenticated.set(pb.authStore.isValid)
@@ -59,19 +61,40 @@ const App = memo(() => {
 		updateUserSettings()
 		// need to get system list before alerts
 		systemsManager.init()
-		systemsManager
+		let unsubscribeAlerts: (() => void) | undefined
+		let unsubscribeSystems: (() => void) | undefined
+		const initialize = async () => {
 			// get current systems list
-			.refresh()
+			await systemsManager.refresh()
+			if (cancelled) return
 			// subscribe to new system updates
-			.then(systemsManager.subscribe)
+			unsubscribeSystems = await systemsManager.subscribe()
+			if (cancelled) {
+				unsubscribeSystems()
+				unsubscribeSystems = undefined
+				return
+			}
+			// stream live metrics for the current view
+			startLiveStream()
 			// get current alerts
-			.then(alertManager.refresh)
+			await alertManager.refresh()
+			if (cancelled) return
 			// subscribe to new alert updates
-			.then(alertManager.subscribe)
+			unsubscribeAlerts = await alertManager.subscribe()
+			if (cancelled) {
+				unsubscribeAlerts()
+				unsubscribeAlerts = undefined
+			}
+		}
+		initialize().catch((error) => console.error("Failed to initialize app:", error))
 		return () => {
+			cancelled = true
 			unsubscribeAuth()
-			alertManager.unsubscribe()
-			systemsManager.unsubscribe()
+			unsubscribeAlerts?.()
+			unsubscribeAlerts = undefined
+			stopLiveStream()
+			unsubscribeSystems?.()
+			unsubscribeSystems = undefined
 		}
 	}, [])
 

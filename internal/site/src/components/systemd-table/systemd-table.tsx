@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro"
+import { useStore } from "@nanostores/react"
 import { Trans } from "@lingui/react/macro"
 import {
 	type ColumnFiltersState,
@@ -27,6 +28,7 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { pb } from "@/lib/api"
 import { ServiceStatus, ServiceStatusLabels, type ServiceSubState, ServiceSubStateLabels } from "@/lib/enums"
 import { $allSystemsById } from "@/lib/stores"
+import { $liveSystemData, mergeLiveServices } from "@/features/live/live-stream"
 import { cn, decimalString, formatBytes, matchesTableFilter } from "@/lib/utils"
 import type { SystemdRecord, SystemdServiceDetails } from "@/types"
 import { Separator } from "../ui/separator"
@@ -53,6 +55,8 @@ async function getSystemdLogsHtml(systemId: string, serviceName: string): Promis
 export default function SystemdTable({ systemId }: { systemId?: string }) {
 	const loadTime = Date.now()
 	const [data, setData] = useState<SystemdRecord[]>([])
+	const liveSystemData = useStore($liveSystemData)
+	const displayData = useMemo(() => mergeLiveServices(data, liveSystemData, systemId), [data, liveSystemData, systemId])
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 	const [globalFilter, setGlobalFilter] = useState("")
 	const { pagination, onPaginationChange, resetPageIndex } = usePagination()
@@ -75,7 +79,7 @@ export default function SystemdTable({ systemId }: { systemId?: string }) {
 		function fetchData(systemId?: string) {
 			pb.collection<SystemdRecord>("systemd_services")
 				.getList(0, 2000, {
-					fields: "name,state,sub,cpu,cpuPeak,memory,memPeak,updated",
+					fields: "id,system,name,state,sub,cpu,cpuPeak,memory,memPeak,updated",
 					filter: systemId ? pb.filter("system={:system}", { system: systemId }) : undefined,
 				})
 				.then(({ items }) =>
@@ -124,7 +128,7 @@ export default function SystemdTable({ systemId }: { systemId?: string }) {
 	}, [systemId])
 
 	const table = useReactTable({
-		data,
+		data: displayData,
 		// columns: systemdTableCols.filter((col) => (systemId ? col.id !== "system" : true)),
 		columns: systemdTableCols,
 		getCoreRowModel: getCoreRowModel(),
@@ -169,13 +173,13 @@ export default function SystemdTable({ systemId }: { systemId?: string }) {
 
 	const statusTotals = useMemo(() => {
 		const totals = [0, 0, 0, 0, 0, 0]
-		for (const service of data) {
+		for (const service of displayData) {
 			totals[service.state]++
 		}
 		return totals
-	}, [data])
+	}, [displayData])
 
-	if (!data.length && !globalFilter) {
+	if (!displayData.length && !globalFilter) {
 		return null
 	}
 
@@ -188,7 +192,7 @@ export default function SystemdTable({ systemId }: { systemId?: string }) {
 							<Trans>Systemd Services</Trans>
 						</CardTitle>
 						<div className="text-sm text-muted-foreground flex items-center flex-wrap">
-							<Trans>Total: {data.length}</Trans>
+							<Trans>Total: {displayData.length}</Trans>
 							<Separator orientation="vertical" className="h-4 mx-2 bg-primary/40" />
 							<Trans>Failed: {statusTotals[ServiceStatus.Failed]}</Trans>
 							<Separator orientation="vertical" className="h-4 mx-2 bg-primary/40" />
@@ -244,12 +248,7 @@ const AllSystemdTable = memo(function AllSystemdTable({
 				<TableBody>
 					{rows.length ? (
 						rows.map((row) => (
-							<SystemdTableRow
-								key={row.id}
-								row={row}
-								openSheet={openSheet}
-								visibleColumnsKey={visibleColumnsKey}
-							/>
+							<SystemdTableRow key={row.id} row={row} openSheet={openSheet} visibleColumnsKey={visibleColumnsKey} />
 						))
 					) : (
 						<TableRow>

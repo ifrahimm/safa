@@ -130,13 +130,19 @@ const actionFns: Record<string, (system: SystemRecord) => void> = {
 }
 
 /** Subscribe to real-time system updates from the collection */
-export async function subscribe() {
+export async function subscribe(): Promise<() => void> {
 	try {
-		unsub = await COLLECTION.subscribe("*", ({ action, record }) => actionFns[action]?.(record), {
+		const currentUnsub = await COLLECTION.subscribe("*", ({ action, record }) => actionFns[action]?.(record), {
 			fields: FIELDS_DEFAULT,
 		})
+		unsub = currentUnsub
+		return () => {
+			if (unsub === currentUnsub) unsub = undefined
+			currentUnsub()
+		}
 	} catch (error) {
 		console.error("Failed to subscribe to systems collection:", error)
+		return () => {}
 	}
 }
 

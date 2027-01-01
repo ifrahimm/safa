@@ -15,6 +15,7 @@ import (
 	"github.com/coreos/go-systemd/v22/dbus"
 	"github.com/ifrahimm/safa/internal/entities/systemd"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestUnescapeServiceName(t *testing.T) {
@@ -60,6 +61,53 @@ func TestLimitedBufferCapsExecOutput(t *testing.T) {
 	err := cmd.Run()
 	assert.ErrorIs(t, err, errSystemdLogLimitReached)
 	assert.Equal(t, "abcde", buffer.String())
+}
+
+func TestSnapshotServiceStatsPreservesFreshness(t *testing.T) {
+	original := &systemd.Service{
+		Name: "nginx.service", State: systemd.StatusActive, Sub: systemd.SubStateRunning,
+		Cpu: 1.5, Mem: 1024, MemPeak: 2048,
+	}
+	sm := &systemdManager{
+		serviceStatsMap: map[string]*systemd.Service{"nginx.service": original},
+		hasFreshStats:   true,
+	}
+
+	snapshot := sm.snapshotServiceStats()
+	assert.True(t, sm.hasFreshStats)
+	require.Len(t, snapshot, 1)
+	assert.Equal(t, *original, *snapshot[0])
+	assert.NotSame(t, original, snapshot[0])
+
+	original.Cpu = 9
+	assert.Equal(t, 1.5, snapshot[0].Cpu)
+	assert.Nil(t, (&systemdManager{}).snapshotServiceStats())
+	assert.Zero(t, (&systemdManager{}).getServiceStatsUpdatedAt())
+}
+
+func TestPublishedServiceSnapshotAndFreshConsumption(t *testing.T) {
+	original := &systemd.Service{Name: "nginx.service", State: systemd.StatusActive}
+	sm := &systemdManager{
+		serviceStatsMap: map[string]*systemd.Service{"nginx.service": original},
+		hasFreshStats:   true,
+	}
+	sm.publishServiceStatsLocked(123_456)
+	original.State = systemd.StatusFailed
+	original.Cpu = 8
+
+	snapshot, updatedAt := sm.snapshotServiceStatsWithTime()
+	require.Len(t, snapshot, 1)
+	assert.Equal(t, int64(123_456), updatedAt)
+	assert.Equal(t, systemd.StatusActive, snapshot[0].State)
+	assert.Equal(t, 0.0, snapshot[0].Cpu)
+	assert.Equal(t, int64(123_456), sm.getServiceStatsUpdatedAt())
+
+	services, fresh := sm.getFreshServiceStats()
+	assert.True(t, fresh)
+	require.Len(t, services, 1)
+	assert.Equal(t, systemd.StatusFailed, services[0].State)
+	_, fresh = sm.getFreshServiceStats()
+	assert.False(t, fresh)
 }
 
 func TestServiceUnitName(t *testing.T) {

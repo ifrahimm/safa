@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { StatusDot } from "@/features/canvas/status-dot"
+import { $liveSystems, mergeLiveSystem } from "@/features/live/live-stream"
 import {
 	LIVE_STATUS_LABELS,
 	containerLiveStatus,
@@ -724,9 +725,11 @@ function formatPercent(value: number | undefined): string {
 
 export function MonitorDrawer({ open, onOpenChange, monitor }: MonitorDrawerProps) {
 	const systems = useStore($allSystemsById)
+	const liveSystems = useStore($liveSystems)
 	if (!monitor) return null
 
-	const system = systems[monitor.system]
+	const baseSystem = systems[monitor.system]
+	const system = baseSystem ? mergeLiveSystem(baseSystem, liveSystems[baseSystem.id]) : undefined
 	const systemName = system?.name ?? monitor.system
 	const status = monitorLiveStatus(monitor, system?.status)
 	const label = getMonitorLabel(monitor)
